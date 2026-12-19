@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\ProductClient;
+use Illuminate\Http\Request;
+
+/** Réglages propres à un produit : inscription, essai, formules, rappels. */
+class ProductSettingsController extends Controller
+{
+    public function edit(string $product)
+    {
+        $p = ProductClient::for($product);
+
+        return view('products.settings', ['p' => $p, 'meta' => $p->meta(true), 'settings' => $p->get('settings')]);
+    }
+
+    public function update(Request $request, string $product)
+    {
+        $p = ProductClient::for($product);
+        $meta = $p->meta();
+
+        $data = [
+            'registration' => $request->boolean('registration'),
+            'trial_days' => $request->input('trial_days'),
+            'trial_plan' => $request->input('trial_plan'),
+        ];
+        foreach ($meta['setting_fields'] as $f) {
+            $data[$f['key']] = $request->input($f['key']);
+        }
+
+        // formules : les cases non cochées sont envoyées à false, les listes vides à []
+        foreach (array_keys($meta['plans']) as $plan) {
+            foreach ($meta['plan_fields'] as $f) {
+                $v = $request->input("plans.$plan.{$f['key']}");
+                $data['plans'][$plan][$f['key']] = match ($f['type']) {
+                    'bool' => (bool) $v,
+                    'multi' => array_values((array) $v),
+                    'number' => $v === null || $v === '' ? null : (int) $v,
+                    default => $v,
+                };
+            }
+        }
+
+        $res = $p->put('settings', $data);
+        $p->forgetMeta();
+
+        return back()->with('status', $p->name().' : '.$res['message']);
+    }
+
+    public function testMail(Request $request, string $product)
+    {
+        $res = ProductClient::for($product)->post('settings/test-mail', ['to' => $request->input('to')]);
+
+        return back()->with('status', $res['message']);
+    }
+
+    public function reminders(string $product)
+    {
+        $p = ProductClient::for($product);
+        $res = $p->post('reminders');
+
+        return back()->with('status', $p->name().' : '.$res['message']);
+    }
+}
