@@ -86,7 +86,9 @@ class ProductClient
         }
 
         try {
-            $response = Http::withToken($this->config['token'])->acceptJson()->timeout(15)
+            // créer un compte peut être long (ex. Dolibarr : copie d'une base complète)
+            $timeout = ($method === 'post' && $path === 'accounts') || $method === 'delete' ? 180 : 15;
+            $response = Http::withToken($this->config['token'])->acceptJson()->timeout($timeout)
                 ->{$method}($this->url().'/api/admin/'.ltrim($path, '/'), $data);
         } catch (ConnectionException) {
             throw new ProductUnavailable($this->name(), 'le service ne répond pas ('.$this->url().'). Est-il démarré ?');
@@ -100,7 +102,7 @@ class ProductClient
             throw new ProductUnavailable($this->name(), 'jeton d\'API refusé : vérifiez PRODUCT_'.strtoupper($this->key).'_TOKEN.');
         }
         if ($response->status() === 404) {
-            throw new ProductUnavailable($this->name(), 'compte introuvable (déjà supprimé ?).');
+            throw new ProductUnavailable($this->name(), 'compte introuvable (déjà supprimé ?).', 404);
         }
         if ($response->failed()) {
             throw new ProductUnavailable($this->name(), 'erreur '.$response->status().($response->json('message') ? ' : '.$response->json('message') : '.'));

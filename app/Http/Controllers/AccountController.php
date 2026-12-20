@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ClientLinker;
 use App\Services\ProductClient;
 use Illuminate\Http\Request;
 
@@ -28,9 +29,11 @@ class AccountController extends Controller
     {
         $p = ProductClient::for($product);
         $res = $p->post('accounts', $request->except('_token'));
+        // même e-mail qu'un client 01Solutions : le nouveau produit apparaît dans son espace
+        $client = app(ClientLinker::class)->linkNewAccount($product, $res['account']);
 
         return redirect()->route('accounts.index', ['product' => $product, 'q' => $res['account']['slug']])
-            ->with('status', "Compte « {$res['account']['name']} » créé.")
+            ->with('status', "Compte « {$res['account']['name']} » créé.".($client ? " Ajouté à l'espace client de « {$client->name} »." : ''))
             ->with('credentials', $res['credentials']);
     }
 

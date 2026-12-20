@@ -93,7 +93,7 @@
                 @csrf @method('delete')
                 <input type="hidden" name="_aid" value="{{ $a['id'] }}">
                 <p class="text-sm font-bold text-red-800">Supprimer définitivement</p>
-                <p class="mt-1 text-sm text-red-900/80">Le compte et toutes ses données seront effacés dans {{ $p->name() }}. Les QR codes imprimés ne fonctionneront plus. Cette action est irréversible.</p>
+                <p class="mt-1 text-sm text-red-900/80">{{ $meta['delete_warning'] ?? 'Le compte et toutes ses données seront effacés dans '.$p->name().'.' }} Cette action est irréversible.</p>
                 <div class="mt-3 flex flex-wrap items-end gap-2">
                     <div>
                         <label class="label" for="confirm-{{ $a['id'] }}">Tapez <b>{{ $a['slug'] }}</b> pour confirmer</label>

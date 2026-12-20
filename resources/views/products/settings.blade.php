@@ -53,8 +53,11 @@
     <div class="grid gap-6 lg:grid-cols-2">
         <section class="card grid content-start gap-4 p-6">
             <h2 class="font-extrabold text-navy">Inscription et essai</h2>
+            @if (array_key_exists('registration', $v))
+            <input type="hidden" name="registration_shown" value="1">
             <label class="flex items-start gap-2"><input type="checkbox" name="registration" value="1" class="check mt-0.5" @checked(old('registration', $v['registration']))>
                 <span><b class="text-navy">Inscription libre</b><span class="block text-sm text-muted">Les clients créent leur compte seuls sur {{ $p->name() }}. Décochez pour créer vous-même les comptes après paiement.</span></span></label>
+            @endif
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="label" for="trial_days">Durée d'essai</label>

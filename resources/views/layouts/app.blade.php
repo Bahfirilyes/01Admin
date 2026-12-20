@@ -20,6 +20,7 @@
         </div>
         <nav class="flex flex-col gap-1 p-4">
             <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'on' : '' }}">Vue d'ensemble</a>
+            <a href="{{ route('clients.index') }}" class="nav-link {{ request()->routeIs('clients.*') ? 'on' : '' }}">Clients 01Solutions</a>
             @foreach (config('products') as $key => $prod)
                 <div class="mt-4 mb-1 px-3 text-xs font-bold text-[#8ea3c4]">{{ $prod['name'] }}</div>
                 <a href="{{ route('accounts.index', $key) }}" class="nav-link {{ $current === $key && request()->routeIs('accounts.*') ? 'on' : '' }}">Clients</a>

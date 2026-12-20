@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\Portal;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PlatformController;
@@ -15,6 +17,17 @@ Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')-
 
 Route::middleware('auth')->group(function () {
     Route::get('/', HomeController::class)->name('home');
+
+    Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
+    Route::get('/clients/nouveau', [ClientController::class, 'create'])->name('clients.create');
+    Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
+    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
+    Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
+    Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+    Route::post('/clients/{client}/password', [ClientController::class, 'resetPassword'])->name('clients.password');
+    Route::post('/clients/{client}/sync', [ClientController::class, 'sync'])->name('clients.sync');
+    Route::post('/clients/{client}/attach', [ClientController::class, 'attach'])->name('clients.attach');
+    Route::post('/clients/{client}/detach/{link}', [ClientController::class, 'detach'])->name('clients.detach');
 
     Route::get('/plateforme', [PlatformController::class, 'edit'])->name('platform.edit');
     Route::put('/plateforme', [PlatformController::class, 'update'])->name('platform.update');
@@ -33,5 +46,20 @@ Route::middleware('auth')->group(function () {
         Route::put('/reglages', [ProductSettingsController::class, 'update'])->name('products.settings.update');
         Route::post('/reglages/test-mail', [ProductSettingsController::class, 'testMail'])->name('products.test-mail');
         Route::post('/reglages/rappels', [ProductSettingsController::class, 'reminders'])->name('products.reminders');
+    });
+});
+
+// Espace client 01Solutions : un seul compte pour voir et gérer tous ses produits
+Route::prefix('espace')->name('portal.')->group(function () {
+    Route::middleware('guest:client')->group(function () {
+        Route::get('/connexion', [Portal\AuthController::class, 'show'])->name('login');
+        Route::post('/connexion', [Portal\AuthController::class, 'store'])->middleware('throttle:10,1');
+    });
+    Route::middleware('auth:client')->group(function () {
+        Route::get('/', [Portal\HomeController::class, 'index'])->name('home');
+        Route::post('/gerer/{link}', [Portal\HomeController::class, 'open'])->name('open');
+        Route::get('/mot-de-passe', [Portal\HomeController::class, 'password'])->name('password');
+        Route::put('/mot-de-passe', [Portal\HomeController::class, 'updatePassword']);
+        Route::post('/deconnexion', [Portal\AuthController::class, 'destroy'])->name('logout');
     });
 });

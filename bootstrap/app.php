@@ -11,7 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectUsersTo(fn () => route('home'));
+        // espace client (/espace) et admin ont chacun leur page de connexion
+        $middleware->redirectGuestsTo(fn ($request) => $request->is('espace', 'espace/*') ? route('portal.login') : route('login'));
+        $middleware->redirectUsersTo(fn ($request) => $request->is('espace', 'espace/*') ? route('portal.home') : route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

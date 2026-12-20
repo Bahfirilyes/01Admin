@@ -8,7 +8,8 @@ use RuntimeException;
 /** Le produit ne répond pas (arrêté, mauvaise adresse, mauvais jeton…). */
 class ProductUnavailable extends RuntimeException
 {
-    public function __construct(public string $product, string $message)
+    /** @param int $status 404 : le compte n'existe plus dans le produit */
+    public function __construct(public string $product, string $message, public int $status = 0)
     {
         parent::__construct($message);
     }

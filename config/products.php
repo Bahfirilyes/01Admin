@@ -18,4 +18,10 @@ return [
         'url' => env('PRODUCT_FIDELITE_URL', 'http://127.0.0.1:8001'),
         'token' => env('PRODUCT_FIDELITE_TOKEN'),
     ],
+    'dolibarr' => [
+        'name' => 'Dolibarr',
+        'desc' => 'Gestion commerciale et caisse en ligne',
+        'url' => env('PRODUCT_DOLIBARR_URL', 'http://127.0.0.1:8002'),
+        'token' => env('PRODUCT_DOLIBARR_TOKEN'),
+    ],
 ];

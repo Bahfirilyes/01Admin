@@ -21,10 +21,13 @@ class ProductSettingsController extends Controller
         $meta = $p->meta();
 
         $data = [
-            'registration' => $request->boolean('registration'),
             'trial_days' => $request->input('trial_days'),
             'trial_plan' => $request->input('trial_plan'),
         ];
+        // produits sans inscription libre (ex. Dolibarr : instances créées par l'admin) : case absente
+        if ($request->has('registration_shown')) {
+            $data['registration'] = $request->boolean('registration');
+        }
         foreach ($meta['setting_fields'] as $f) {
             $data[$f['key']] = $request->input($f['key']);
         }
