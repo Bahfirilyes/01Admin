@@ -8,7 +8,7 @@ use App\Models\ClientAccount;
 use Illuminate\Support\Str;
 
 /**
- * Relie les comptes des produits (restaurant MenuQR, commerce 01Fidélité, instance Dolibarr…)
+ * Relie les comptes des produits (restaurant MenuQR, commerce 01Fidélité, instance 01Resto…)
  * aux clients 01Solutions, et prépare les cartes « Mes produits » de leur espace.
  */
 class ClientLinker

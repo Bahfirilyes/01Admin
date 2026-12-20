@@ -4,7 +4,7 @@
 @section('footer', 'Espace client 01Solutions')
 @section('content')
     <h1 class="text-2xl font-extrabold text-navy">Mon espace 01Solutions</h1>
-    <p class="mt-1 text-sm text-muted">Tous vos produits (MenuQR, 01Fidélité, Dolibarr…) avec un seul compte.</p>
+    <p class="mt-1 text-sm text-muted">Tous vos produits (MenuQR, 01Fidélité, 01Resto…) avec un seul compte.</p>
     <form method="post" action="{{ route('portal.login') }}" class="mt-6 grid gap-5">
         @csrf
         <div>

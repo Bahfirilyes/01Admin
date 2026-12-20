@@ -113,7 +113,7 @@
     <form method="post" action="{{ route('clients.destroy', $client) }}" class="card grid content-start gap-3 border-red-200 p-6">
         @csrf @method('delete')
         <h2 class="font-extrabold text-red-800">Supprimer le client</h2>
-        <p class="text-sm text-red-900/80">Supprime seulement son compte 01Solutions (l'espace client). Ses produits (restaurant, carte, Dolibarr…) ne sont pas touchés.</p>
+        <p class="text-sm text-red-900/80">Supprime seulement son compte 01Solutions (l'espace client). Ses produits (restaurant, carte, 01Resto…) ne sont pas touchés.</p>
         <div>
             <label class="label" for="confirm">Tapez <b>{{ $client->email }}</b> pour confirmer</label>
             <input class="input" id="confirm" name="confirm" autocomplete="off">

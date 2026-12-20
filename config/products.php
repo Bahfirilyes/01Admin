@@ -2,7 +2,7 @@
 
 /*
  * Produits gérés par l'admin central. Chacun expose la même API d'administration
- * (/api/admin/...) protégée par un jeton partagé (ADMIN_API_TOKEN côté produit).
+ * (/api/admin/..., ou le chemin 'api') protégée par un jeton partagé (ADMIN_API_TOKEN côté produit).
  * Pour ajouter un produit (Dolibarr SaaS, TakePOS…) : implémenter l'API côté produit, puis l'ajouter ici.
  */
 return [
@@ -18,10 +18,16 @@ return [
         'url' => env('PRODUCT_FIDELITE_URL', 'http://127.0.0.1:8001'),
         'token' => env('PRODUCT_FIDELITE_TOKEN'),
     ],
-    'dolibarr' => [
-        'name' => 'Dolibarr',
-        'desc' => 'Gestion commerciale et caisse en ligne',
+    /*
+     * Gammes Dolibarr : un seul gestionnaire (dolisaas, PRODUCT_DOLIBARR_*), une gamme = un produit.
+     * 'api' : chemin de l'API de la gamme. Nouvelle gamme : copier ce bloc avec sa clé (ex. superette).
+     */
+    'resto' => [
+        'name' => '01Resto',
+        'desc' => 'Restaurant : caisse, cuisine et facturation en ligne',
         'url' => env('PRODUCT_DOLIBARR_URL', 'http://127.0.0.1:8002'),
+        'api' => 'api/admin/resto',
         'token' => env('PRODUCT_DOLIBARR_TOKEN'),
+        'env' => 'DOLIBARR',
     ],
 ];

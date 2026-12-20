@@ -82,14 +82,14 @@ class ProductClient
     private function send(string $method, string $path, array $data): array
     {
         if (blank($this->config['token'] ?? null)) {
-            throw new ProductUnavailable($this->name(), 'jeton d\'API non configuré (PRODUCT_'.strtoupper($this->key).'_TOKEN).');
+            throw new ProductUnavailable($this->name(), 'jeton d\'API non configuré (PRODUCT_'.strtoupper($this->config['env'] ?? $this->key).'_TOKEN).');
         }
 
         try {
-            // créer un compte peut être long (ex. Dolibarr : copie d'une base complète)
+            // créer un compte peut être long (ex. gammes Dolibarr : copie d'une base complète)
             $timeout = ($method === 'post' && $path === 'accounts') || $method === 'delete' ? 180 : 15;
             $response = Http::withToken($this->config['token'])->acceptJson()->timeout($timeout)
-                ->{$method}($this->url().'/api/admin/'.ltrim($path, '/'), $data);
+                ->{$method}($this->url().'/'.trim($this->config['api'] ?? 'api/admin', '/').'/'.ltrim($path, '/'), $data);
         } catch (ConnectionException) {
             throw new ProductUnavailable($this->name(), 'le service ne répond pas ('.$this->url().'). Est-il démarré ?');
         }

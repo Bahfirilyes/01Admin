@@ -2,7 +2,7 @@
 @section('content')
 <a href="{{ route('clients.index') }}" class="text-sm font-semibold text-brand">← Clients 01Solutions</a>
 <h1 class="mt-2 text-3xl font-extrabold text-navy">Nouveau client</h1>
-<p class="mt-1 max-w-2xl text-muted">Les comptes MenuQR, 01Fidélité, Dolibarr… dont le propriétaire a le même e-mail seront rattachés automatiquement. Un mot de passe est généré, à transmettre au client.</p>
+<p class="mt-1 max-w-2xl text-muted">Les comptes MenuQR, 01Fidélité, 01Resto… dont le propriétaire a le même e-mail seront rattachés automatiquement. Un mot de passe est généré, à transmettre au client.</p>
 <form method="post" action="{{ route('clients.store') }}" class="card mt-6 grid max-w-2xl gap-5 p-6 sm:grid-cols-2">
     @csrf
     <div class="sm:col-span-2">
