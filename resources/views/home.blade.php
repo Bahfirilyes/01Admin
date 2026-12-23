@@ -3,6 +3,25 @@
 <h1 class="text-3xl font-extrabold text-navy">Vue d'ensemble</h1>
 <p class="mt-1 text-muted">Tous vos clients, toutes solutions confondues.</p>
 
+@foreach ($bots as $bot)
+    <section class="card mt-6 flex flex-wrap items-center justify-between gap-4 p-5 {{ $bot['paused'] ? 'border-amber-300 bg-amber-50' : '' }}">
+        <div>
+            <h2 class="font-extrabold text-navy">Robot WhatsApp · {{ $bot['client']->name() }}
+                @if (! $bot['configured'])<span class="pill bg-slate-100 text-slate-600">Non activé sur le serveur</span>
+                @elseif ($bot['paused'])<span class="pill bg-amber-100 text-amber-800">Coupé : vous répondez</span>
+                @else<span class="pill bg-emerald-50 text-emerald-700">Répond aux clients</span>@endif
+            </h2>
+            <p class="text-sm text-muted">{{ $bot['paused'] ? 'Les messages des clients arrivent sur votre téléphone, le robot ne répond pas.' : 'Coupez-le quand vous voulez répondre vous-même.' }}
+                @if ($bot['conversations_today']) · {{ $bot['conversations_today'] }} conversation(s) aujourd'hui @endif</p>
+        </div>
+        <form method="post" action="{{ route('products.whatsapp', $bot['client']->key) }}">
+            @csrf
+            <input type="hidden" name="paused" value="{{ $bot['paused'] ? 0 : 1 }}">
+            <button class="btn {{ $bot['paused'] ? '' : 'btn-line' }}">{{ $bot['paused'] ? 'Rallumer le robot' : 'Je réponds moi-même (couper le robot)' }}</button>
+        </form>
+    </section>
+@endforeach
+
 <div class="mt-8 grid gap-6 md:grid-cols-2">
     @foreach ($products as $row)
         @php($p = $row['client'])

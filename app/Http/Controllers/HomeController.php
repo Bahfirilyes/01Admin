@@ -21,6 +21,16 @@ class HomeController extends Controller
             }
         });
 
-        return view('home', compact('products'));
+        // robot WhatsApp des produits qui en ont un (01Fidélité)
+        $bots = ProductClient::all()->filter(fn (ProductClient $p) => config("products.{$p->key}.whatsapp"))
+            ->map(function (ProductClient $p) {
+                try {
+                    return ['client' => $p] + $p->get('whatsapp');
+                } catch (ProductUnavailable) {
+                    return null;
+                }
+            })->filter();
+
+        return view('home', compact('products', 'bots'));
     }
 }

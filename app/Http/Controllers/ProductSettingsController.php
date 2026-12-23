@@ -58,6 +58,16 @@ class ProductSettingsController extends Controller
         return back()->with('status', $res['message']);
     }
 
+    /** Raccourci : couper le robot WhatsApp pour répondre soi-même, ou le rallumer. */
+    public function whatsapp(Request $request, string $product)
+    {
+        $p = ProductClient::for($product);
+        abort_unless(config("products.$product.whatsapp"), 404);
+        $res = $p->put('whatsapp', ['paused' => $request->boolean('paused')]);
+
+        return back()->with('status', $res['message']);
+    }
+
     public function reminders(string $product)
     {
         $p = ProductClient::for($product);

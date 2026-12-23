@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/reglages', [ProductSettingsController::class, 'update'])->name('products.settings.update');
         Route::post('/reglages/test-mail', [ProductSettingsController::class, 'testMail'])->name('products.test-mail');
         Route::post('/reglages/rappels', [ProductSettingsController::class, 'reminders'])->name('products.reminders');
+        Route::post('/whatsapp', [ProductSettingsController::class, 'whatsapp'])->name('products.whatsapp');
     });
 });
 

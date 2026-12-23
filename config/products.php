@@ -17,6 +17,7 @@ return [
         'desc' => 'Carte de fidélité digitale',
         'url' => env('PRODUCT_FIDELITE_URL', 'http://127.0.0.1:8001'),
         'token' => env('PRODUCT_FIDELITE_TOKEN'),
+        'whatsapp' => true, // robot WhatsApp : interrupteur sur la vue d'ensemble
     ],
     /*
      * Gammes Dolibarr : un seul gestionnaire (dolisaas, PRODUCT_DOLIBARR_*), une gamme = un produit.
