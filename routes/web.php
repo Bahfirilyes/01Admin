@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [AccountController::class, 'store'])->name('accounts.store');
         Route::put('/{id}', [AccountController::class, 'update'])->name('accounts.update');
         Route::post('/{id}/extend', [AccountController::class, 'extend'])->name('accounts.extend');
+        Route::post('/{id}/offer', [AccountController::class, 'offer'])->name('accounts.offer');
         Route::post('/{id}/password', [AccountController::class, 'resetPassword'])->name('accounts.password');
         Route::post('/{id}/impersonate', [AccountController::class, 'impersonate'])->name('accounts.impersonate');
         Route::delete('/{id}', [AccountController::class, 'destroy'])->name('accounts.destroy');

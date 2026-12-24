@@ -55,6 +55,14 @@ class AccountController extends Controller
         return back()->with('status', $res['message']);
     }
 
+    /** Offre spéciale annuelle payée : un clic applique la formule et l'année (01Fidélité). */
+    public function offer(string $product, int $id)
+    {
+        $res = ProductClient::for($product)->post("accounts/$id/offer");
+
+        return back()->with('status', $res['message']);
+    }
+
     public function resetPassword(string $product, int $id)
     {
         $res = ProductClient::for($product)->post("accounts/$id/password");
