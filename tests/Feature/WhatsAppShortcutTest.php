@@ -54,4 +54,51 @@ class WhatsAppShortcutTest extends TestCase
         $this->actingAs($user)->get('/p/fidelite')->assertOk()->assertSee('Offre spéciale : Pro 1 an · 12 000 DA')->assertSee('31/01/2027');
         $this->actingAs($user)->from('/p/fidelite')->post('/p/fidelite/1/offer')->assertRedirect('/p/fidelite')->assertSessionHas('status', 'Offre appliquée.');
     }
+
+    /** Résumé de l'offre limitée tel que le renvoie 01Fidélité (FlashOffer::summary). */
+    private function flash(int $sold = 3): array
+    {
+        return ['plan' => 'pro', 'plan_name' => 'Pro', 'months' => 12, 'price' => 5000, 'regular' => 20000, 'seats' => 10,
+            'sold' => $sold, 'left' => 10 - $sold, 'until' => '2027-01-15', 'active' => $sold < 10];
+    }
+
+    public function test_lancer_l_offre_limitee_depuis_la_vue_d_ensemble(): void
+    {
+        config(['products' => ['fidelite' => ['url' => 'http://fidelite.test', 'token' => 't'] + config('products.fidelite')]]);
+        Http::fake([
+            'fidelite.test/api/admin/whatsapp/flash-offer' => Http::response(['message' => 'Offre limitée lancée.']),
+            'fidelite.test/api/admin/whatsapp' => Http::response(['configured' => true, 'paused' => false, 'conversations_today' => 0,
+                'follow_up' => ['at' => '20:15', 'enabled' => true, 'last_run' => null], 'flash_offer' => $this->flash()]),
+            'fidelite.test/api/admin/meta' => Http::response(['product' => ['account' => 'commerce', 'accounts' => 'commerces']]),
+            'fidelite.test/api/admin/accounts*' => Http::response(['counts' => ['all' => 0, 'expiring' => 0, 'expired' => 0, 'suspended' => 0], 'data' => []]),
+        ]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/')->assertOk()
+            ->assertSee('Relance du soir à 20:15')->assertSee('Offre limitée en cours')->assertSee('3/10')->assertSee('7 place(s) restante(s)');
+
+        $this->actingAs($user)->from('/')->post('/p/fidelite/whatsapp/offre-limitee', ['price' => 5000, 'seats' => 10, 'until' => now()->addDays(10)->toDateString()])
+            ->assertRedirect('/')->assertSessionHas('status', 'Offre limitée lancée.');
+        Http::assertSent(fn ($r) => $r->method() === 'PUT' && str_ends_with($r->url(), 'whatsapp/flash-offer') && ($r->data()['price'] ?? null) === 5000 && $r['seats'] === 10);
+
+        $this->actingAs($user)->from('/')->post('/p/fidelite/whatsapp/offre-limitee', ['stop' => 1])->assertRedirect('/');
+        Http::assertSent(fn ($r) => $r->method() === 'PUT' && str_ends_with($r->url(), 'whatsapp/flash-offer') && ($r->data()['stop'] ?? null) === true);
+    }
+
+    public function test_appliquer_l_offre_limitee_a_un_commerce(): void
+    {
+        config(['products' => ['fidelite' => ['url' => 'http://fidelite.test', 'token' => 't'] + config('products.fidelite')]]);
+        $meta = json_decode(file_get_contents(base_path('tests/Fixtures/fidelite-meta.json')), true);
+        $meta['flash_offer'] = $this->flash();
+        Http::fake([
+            'fidelite.test/api/admin/meta' => Http::response($meta),
+            'fidelite.test/api/admin/accounts/1/offer' => Http::response(['message' => 'Offre limitée appliquée. Places restantes : 6.']),
+            'fidelite.test/api/admin/accounts*' => Http::response(json_decode(file_get_contents(base_path('tests/Fixtures/fidelite-accounts.json')), true)),
+        ]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/p/fidelite')->assertOk()->assertSee('Offre limitée : Pro 1 an · 5 000 DA')->assertSee('7 place(s) restante(s) sur 10');
+        $this->actingAs($user)->from('/p/fidelite')->post('/p/fidelite/1/offer', ['type' => 'flash'])->assertSessionHas('status', 'Offre limitée appliquée. Places restantes : 6.');
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), 'accounts/1/offer') && $r['type'] === 'flash');
+    }
 }

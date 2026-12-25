@@ -48,6 +48,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/reglages/test-mail', [ProductSettingsController::class, 'testMail'])->name('products.test-mail');
         Route::post('/reglages/rappels', [ProductSettingsController::class, 'reminders'])->name('products.reminders');
         Route::post('/whatsapp', [ProductSettingsController::class, 'whatsapp'])->name('products.whatsapp');
+        Route::post('/whatsapp/offre-limitee', [ProductSettingsController::class, 'flashOffer'])->name('products.flash-offer');
     });
 });
 

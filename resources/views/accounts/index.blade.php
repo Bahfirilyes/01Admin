@@ -66,6 +66,14 @@
                         <span class="block text-xs text-muted">au lieu de {{ number_format($offer['regular'], 0, ',', ' ') }} DA · jusqu'au {{ \Illuminate\Support\Carbon::parse($offer['until'])->format('d/m/Y') }}</span>
                     </form>
                 @endif
+                @if (($fo = $meta['flash_offer'] ?? null) && $fo['active'])
+                    <form method="post" action="{{ route('accounts.offer', [$p->key, $a['id']]) }}" class="mt-2"
+                          onsubmit="return confirm('Appliquer l\'offre limitée : {{ $fo['plan_name'] }} 1 an pour {{ number_format($fo['price'], 0, ',', ' ') }} DA à « {{ addslashes($a['name']) }} » ? Une place sera prise ({{ $fo['left'] }} restante(s)).')">
+                        @csrf <input type="hidden" name="type" value="flash">
+                        <button class="btn btn-sm">Offre limitée : {{ $fo['plan_name'] }} 1 an · {{ number_format($fo['price'], 0, ',', ' ') }} DA</button>
+                        <span class="block text-xs text-muted">{{ $fo['left'] }} place(s) restante(s) sur {{ $fo['seats'] }}</span>
+                    </form>
+                @endif
                 @if ($a['whatsapp'] && in_array($a['status'], ['expiring', 'expired']))
                     @php($msg = "Bonjour {$a['owner']['name']}, l'abonnement {$p->name()} de {$a['name']} ".($a['status'] === 'expired' ? 'a expiré le ' : 'se termine le ').\Illuminate\Support\Carbon::parse($a['expires_at'])->format('d/m/Y').". Souhaitez-vous le renouveler ? — 01Solutions")
                     <a class="mt-2 inline-flex items-center gap-1 font-bold text-[#1faa53] hover:underline" href="https://wa.me/{{ $a['whatsapp'] }}?text={{ rawurlencode($msg) }}" target="_blank" rel="noopener">Relancer sur WhatsApp ↗</a>

@@ -68,6 +68,21 @@ class ProductSettingsController extends Controller
         return back()->with('status', $res['message']);
     }
 
+    /** Offre limitée du robot WhatsApp : la lancer (prix, nombre de places, date) ou l'arrêter. */
+    public function flashOffer(Request $request, string $product)
+    {
+        $p = ProductClient::for($product);
+        abort_unless(config("products.$product.whatsapp"), 404);
+        $data = $request->boolean('stop') ? ['stop' => true] : $request->validate([
+            'price' => ['required', 'integer', 'min:1000', 'max:100000'],
+            'seats' => ['required', 'integer', 'min:1', 'max:1000'],
+            'until' => ['nullable', 'date', 'after_or_equal:today'],
+        ]);
+        $res = $p->put('whatsapp/flash-offer', $data);
+
+        return back()->with('status', $res['message']);
+    }
+
     public function reminders(string $product)
     {
         $p = ProductClient::for($product);

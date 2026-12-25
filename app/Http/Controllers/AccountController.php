@@ -56,9 +56,9 @@ class AccountController extends Controller
     }
 
     /** Offre spéciale annuelle payée : un clic applique la formule et l'année (01Fidélité). */
-    public function offer(string $product, int $id)
+    public function offer(Request $request, string $product, int $id)
     {
-        $res = ProductClient::for($product)->post("accounts/$id/offer");
+        $res = ProductClient::for($product)->post("accounts/$id/offer", $request->input('type') === 'flash' ? ['type' => 'flash'] : []);
 
         return back()->with('status', $res['message']);
     }

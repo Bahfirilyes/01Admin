@@ -19,6 +19,33 @@
             <input type="hidden" name="paused" value="{{ $bot['paused'] ? 0 : 1 }}">
             <button class="btn {{ $bot['paused'] ? '' : 'btn-line' }}">{{ $bot['paused'] ? 'Rallumer le robot' : 'Je réponds moi-même (couper le robot)' }}</button>
         </form>
+        @if (array_key_exists('flash_offer', $bot))
+            <div class="w-full border-t border-line pt-4">
+                @if (isset($bot['follow_up']))
+                    <p class="text-sm text-muted">Relance du soir à {{ $bot['follow_up']['at'] }} : un message aux prospects qui ont écrit dans les dernières 24 h sans répondre (gratuit, une fois par prospect).
+                        @if ($run = $bot['follow_up']['last_run'] ?? null) Dernier passage : {{ \Illuminate\Support\Carbon::parse($run['at'])->format('d/m H:i') }}. @endif</p>
+                @endif
+                @if ($fo = $bot['flash_offer'])
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl {{ $fo['active'] ? 'bg-emerald-50' : 'bg-slate-50' }} px-4 py-3">
+                        <p class="text-sm"><b>Offre limitée {{ $fo['active'] ? 'en cours' : 'terminée' }}</b> : {{ $fo['plan_name'] }} 1 an à {{ number_format($fo['price'], 0, ',', ' ') }} DA ·
+                            <b>{{ $fo['sold'] }}/{{ $fo['seats'] }}</b> vendue(s), {{ $fo['left'] }} place(s) restante(s)
+                            @if ($fo['until']) · jusqu'au {{ \Illuminate\Support\Carbon::parse($fo['until'])->format('d/m/Y') }} @endif</p>
+                        <form method="post" action="{{ route('products.flash-offer', $bot['client']->key) }}" onsubmit="return confirm('Arrêter l\'offre limitée ? Le robot n\'en parlera plus.')">
+                            @csrf <input type="hidden" name="stop" value="1"><button class="btn btn-sm btn-line">Arrêter l'offre</button>
+                        </form>
+                    </div>
+                @endif
+                <form method="post" action="{{ route('products.flash-offer', $bot['client']->key) }}" class="mt-3 flex flex-wrap items-end gap-3"
+                      @if ($bot['flash_offer']) onsubmit="return confirm('Lancer une nouvelle offre ? Le compteur de places repart de zéro.')" @endif>
+                    @csrf
+                    <span class="text-sm font-bold text-navy">{{ $bot['flash_offer'] ? 'Nouvelle offre limitée' : 'Lancer une offre limitée' }} : Pro 1 an à</span>
+                    <label class="text-xs text-muted">Prix (DA)<input class="input mt-1 w-28" type="number" name="price" min="1000" max="100000" step="500" value="{{ old('price', 5000) }}" required></label>
+                    <label class="text-xs text-muted">pour les … premiers<input class="input mt-1 w-24" type="number" name="seats" min="1" max="1000" value="{{ old('seats', 10) }}" required></label>
+                    <label class="text-xs text-muted">jusqu'au (facultatif)<input class="input mt-1" type="date" name="until" min="{{ now()->toDateString() }}" value="{{ old('until') }}"></label>
+                    <button class="btn btn-sm">Lancer</button>
+                </form>
+            </div>
+        @endif
     </section>
 @endforeach
 
