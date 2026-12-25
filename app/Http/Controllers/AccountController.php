@@ -12,7 +12,7 @@ class AccountController extends Controller
     public function index(Request $request, string $product)
     {
         $p = ProductClient::for($product);
-        $filter = in_array($request->query('f'), ['all', 'expiring', 'expired', 'suspended', 'unlimited'], true) ? $request->query('f') : 'all';
+        $filter = in_array($request->query('f'), ['all', 'expiring', 'expired', 'suspended', 'unlimited', 'onboarding'], true) ? $request->query('f') : 'all';
         $result = $p->get('accounts', array_filter(['f' => $filter, 'q' => $request->query('q'), 'page' => $request->query('page')]));
 
         return view('accounts.index', ['p' => $p, 'meta' => $p->meta(), 'filter' => $filter, 'result' => $result]);

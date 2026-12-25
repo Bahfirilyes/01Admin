@@ -101,4 +101,21 @@ class WhatsAppShortcutTest extends TestCase
         $this->actingAs($user)->from('/p/fidelite')->post('/p/fidelite/1/offer', ['type' => 'flash'])->assertSessionHas('status', 'Offre limitée appliquée. Places restantes : 6.');
         Http::assertSent(fn ($r) => str_ends_with($r->url(), 'accounts/1/offer') && $r['type'] === 'flash');
     }
+
+    public function test_onglet_a_accompagner(): void
+    {
+        config(['products' => ['fidelite' => ['url' => 'http://fidelite.test', 'token' => 't'] + config('products.fidelite')]]);
+        $meta = json_decode(file_get_contents(base_path('tests/Fixtures/fidelite-meta.json')), true);
+        $accounts = json_decode(file_get_contents(base_path('tests/Fixtures/fidelite-accounts.json')), true);
+        $accounts['counts']['onboarding'] = 1;
+        $accounts['data'][0] = ['onboarding' => true, 'source' => 'whatsapp', 'status' => 'active', 'whatsapp' => '213500000001'] + $accounts['data'][0];
+        Http::fake([
+            'fidelite.test/api/admin/meta' => Http::response($meta),
+            'fidelite.test/api/admin/accounts*' => Http::response($accounts),
+        ]);
+
+        $this->actingAs(User::factory()->create())->get('/p/fidelite?f=onboarding')->assertOk()
+            ->assertSee('À accompagner')->assertSee('Aider à démarrer sur WhatsApp')->assertSee('Carte créée par le robot');
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'accounts') && ($r->data()['f'] ?? null) === 'onboarding');
+    }
 }

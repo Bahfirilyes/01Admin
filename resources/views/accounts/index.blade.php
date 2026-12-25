@@ -20,12 +20,13 @@
 
 <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
     <nav class="flex flex-wrap gap-2" aria-label="Filtrer">
-        @foreach (['all' => 'Tous', 'expiring' => 'À renouveler', 'expired' => 'Expirés', 'suspended' => 'Suspendus', 'unlimited' => 'Sans échéance'] as $k => $label)
+        @foreach (['all' => 'Tous', 'onboarding' => 'À accompagner', 'expiring' => 'À renouveler', 'expired' => 'Expirés', 'suspended' => 'Suspendus', 'unlimited' => 'Sans échéance'] as $k => $label)
+            @continue(! array_key_exists($k, $counts))
             <a href="{{ route('accounts.index', array_filter(['product' => $p->key, 'f' => $k === 'all' ? null : $k, 'q' => request('q')])) }}"
                class="inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold {{ $filter === $k ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:border-[#b8c6d8]' }}"
                @if ($filter === $k) aria-current="page" @endif>
                 {{ $label }}
-                <span class="rounded-full px-2 text-xs {{ $filter === $k ? 'bg-white/20' : (in_array($k, ['expiring', 'expired']) && $counts[$k] ? 'bg-amber-100 text-amber-800' : 'bg-soft') }}">{{ $counts[$k] }}</span>
+                <span class="rounded-full px-2 text-xs {{ $filter === $k ? 'bg-white/20' : (in_array($k, ['expiring', 'expired', 'onboarding']) && $counts[$k] ? 'bg-amber-100 text-amber-800' : 'bg-soft') }}">{{ $counts[$k] }}</span>
             </a>
         @endforeach
     </nav>
@@ -74,8 +75,17 @@
                         <span class="block text-xs text-muted">{{ $fo['left'] }} place(s) restante(s) sur {{ $fo['seats'] }}</span>
                     </form>
                 @endif
+                @if ($a['whatsapp'] && ($a['onboarding'] ?? false) && ! in_array($a['status'], ['expiring', 'expired']))
+                    {{-- nouveau commerce sans clients : proposer de l'aide pour mettre la carte en place --}}
+                    @php($help = "السلام عليكم، معك فريق {$p->name()}. رأيت أن بطاقة «{$a['name']}» جاهزة لكن لا يوجد فيها زبائن بعد. هل تريد أن أساعدك الآن في 5 دقائق؟ نطبع الملصق معاً ونسجل أول زبون.")
+                    <a class="mt-2 inline-flex items-center gap-1 font-bold text-[#1faa53] hover:underline" href="https://wa.me/{{ $a['whatsapp'] }}?text={{ rawurlencode($help) }}" target="_blank" rel="noopener">Aider à démarrer sur WhatsApp ↗</a>
+                    <span class="block text-xs text-muted">{{ ($a['source'] ?? '') === 'whatsapp' ? 'Carte créée par le robot' : 'Inscrit sur le site' }} · {{ $a['metrics'][0]['value'] ?? 0 }} client(s)</span>
+                @endif
                 @if ($a['whatsapp'] && in_array($a['status'], ['expiring', 'expired']))
-                    @php($msg = "Bonjour {$a['owner']['name']}, l'abonnement {$p->name()} de {$a['name']} ".($a['status'] === 'expired' ? 'a expiré le ' : 'se termine le ').\Illuminate\Support\Carbon::parse($a['expires_at'])->format('d/m/Y').". Souhaitez-vous le renouveler ? — 01Solutions")
+                    @php($fo = $meta['flash_offer'] ?? null)
+                    @php($msg = "Bonjour {$a['owner']['name']}, l'abonnement {$p->name()} de {$a['name']} ".($a['status'] === 'expired' ? 'a expiré le ' : 'se termine le ').\Illuminate\Support\Carbon::parse($a['expires_at'])->format('d/m/Y').'. '
+                        .(($fo['active'] ?? false) ? "Offre limitée : 1 an de {$fo['plan_name']} pour ".number_format($fo['price'], 0, ',', ' ')." DA au lieu de ".number_format($fo['regular'], 0, ',', ' ')." DA, il reste {$fo['left']} place(s). " : '')
+                        .'Souhaitez-vous le renouveler ? — 01Solutions')
                     <a class="mt-2 inline-flex items-center gap-1 font-bold text-[#1faa53] hover:underline" href="https://wa.me/{{ $a['whatsapp'] }}?text={{ rawurlencode($msg) }}" target="_blank" rel="noopener">Relancer sur WhatsApp ↗</a>
                 @endif
             </div>
