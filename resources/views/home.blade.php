@@ -12,6 +12,7 @@
                 @else<span class="pill bg-emerald-50 text-emerald-700">Répond aux clients</span>@endif
             </h2>
             <p class="text-sm text-muted">{{ $bot['paused'] ? 'Les messages des clients arrivent sur votre téléphone, le robot ne répond pas.' : 'Coupez-le quand vous voulez répondre vous-même.' }}
+                @if ($bot['paused'] && ! empty($bot['unanswered']))<strong class="text-amber-800">{{ $bot['unanswered'] }} conversation(s) sans réponse : en le rallumant, le robot leur répondra.</strong>@endif
                 @if ($bot['conversations_today']) · {{ $bot['conversations_today'] }} conversation(s) aujourd'hui @endif</p>
         </div>
         <form method="post" action="{{ route('products.whatsapp', $bot['client']->key) }}">
