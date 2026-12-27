@@ -8,7 +8,12 @@
     <td><select name="status" class="cell pill-select {{ $st[$p->status][1] ?? '' }}" aria-label="Statut">
         @foreach ($st as $k => [$label]) <option value="{{ $k }}" @selected($p->status === $k)>{{ $label }}</option> @endforeach
     </select></td>
-    <td><input name="shop" class="cell min-w-44 font-bold" value="{{ $p->shop }}" placeholder="Nom du commerce" aria-label="Commerce"></td>
+    <td><input name="shop" class="cell min-w-44 font-bold" value="{{ $p->shop }}" placeholder="Nom du commerce" aria-label="Commerce">
+        @if ($p->wa_id)
+            <p class="px-2 text-[12px] text-emerald-700" title="{{ $p->wa_last_message ? 'Dernier message : '.$p->wa_last_message : '' }}">💬 WhatsApp · {{ $p->wa_messages }} msg{{ $p->last_message_at ? ' · '.$p->last_message_at->format('d/m H:i') : '' }}
+                @if ($p->wroteAgain())<span class="pill bg-emerald-100 text-emerald-800">a réécrit</span>@endif</p>
+        @endif
+    </td>
     <td><input name="contact" class="cell w-28" value="{{ $p->contact }}" placeholder="Personne" aria-label="Contact"></td>
     <td>
         <div class="flex items-center gap-1">

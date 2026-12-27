@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Prospect;
+use App\Services\WhatsAppProspects;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -10,6 +11,9 @@ class ProspectController extends Controller
 {
     public function index(Request $request)
     {
+        // nouveaux contacts du robot WhatsApp (au plus une fois par minute)
+        $sync = WhatsAppProspects::sync();
+
         $q = trim((string) $request->query('q'));
         $status = $request->query('statut');
         $today = now()->toDateString();
@@ -26,6 +30,7 @@ class ProspectController extends Controller
             ->when($status === 'aujourdhui', fn ($w) => $w->whereNotNull('next_call')->whereDate('next_call', '<=', $today)
                 ->whereNotIn('status', ['client', 'refus']))
             ->when($status && isset(Prospect::STATUSES[$status]), fn ($w) => $w->where('status', $status))
+            ->when($status === 'whatsapp', fn ($w) => $w->where('source', 'whatsapp'))
             ->orderByRaw('CASE WHEN next_call IS NOT NULL AND DATE(next_call) <= ? AND status NOT IN (?, ?) THEN 0 ELSE 1 END', [$today, 'client', 'refus'])
             ->orderByRaw('next_call IS NULL')->orderBy('next_call')->latest('id')
             ->get();
@@ -33,7 +38,9 @@ class ProspectController extends Controller
         $counts = Prospect::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
         $due = Prospect::whereNotNull('next_call')->whereDate('next_call', '<=', $today)->whereNotIn('status', ['client', 'refus'])->count();
 
-        return view('prospects.index', compact('prospects', 'counts', 'due', 'q', 'status'));
+        $fromWa = Prospect::where('source', 'whatsapp')->count();
+
+        return view('prospects.index', compact('prospects', 'counts', 'due', 'q', 'status', 'fromWa', 'sync'));
     }
 
     public function store(Request $request)

@@ -29,6 +29,7 @@ class Prospect extends Model
         return [
             'next_call' => 'date',
             'last_call_at' => 'datetime',
+            'last_message_at' => 'datetime',
             'calls' => 'integer',
         ];
     }
@@ -41,6 +42,12 @@ class Prospect extends Model
         if (str_starts_with($d, '00')) $d = substr($d, 2);
         if (str_starts_with($d, '0')) $d = '213'.substr($d, 1);
         return $d;
+    }
+
+    /** A réécrit sur WhatsApp depuis le dernier appel noté. */
+    public function wroteAgain(): bool
+    {
+        return $this->last_message_at && $this->last_call_at && $this->last_message_at->gt($this->last_call_at);
     }
 
     public static function products(): array
