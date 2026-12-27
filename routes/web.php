@@ -5,8 +5,10 @@ use App\Http\Controllers\ClientController;
 use App\Http\Controllers\Portal;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\ProductSettingsController;
+use App\Http\Controllers\ProspectController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -28,6 +30,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/clients/{client}/sync', [ClientController::class, 'sync'])->name('clients.sync');
     Route::post('/clients/{client}/attach', [ClientController::class, 'attach'])->name('clients.attach');
     Route::post('/clients/{client}/detach/{link}', [ClientController::class, 'detach'])->name('clients.detach');
+
+    Route::get('/commandes', [OrderController::class, 'index'])->name('orders.index');
+    Route::put('/commandes/{order}', [OrderController::class, 'update'])->name('orders.update');
+    Route::delete('/commandes/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
+
+    Route::get('/prospection', [ProspectController::class, 'index'])->name('prospects.index');
+    Route::get('/prospection/export', [ProspectController::class, 'export'])->name('prospects.export');
+    Route::post('/prospection', [ProspectController::class, 'store'])->name('prospects.store');
+    Route::put('/prospection/{prospect}', [ProspectController::class, 'update'])->name('prospects.update');
+    Route::post('/prospection/{prospect}/appel', [ProspectController::class, 'call'])->name('prospects.call');
+    Route::delete('/prospection/{prospect}', [ProspectController::class, 'destroy'])->name('prospects.destroy');
 
     Route::get('/plateforme', [PlatformController::class, 'edit'])->name('platform.edit');
     Route::put('/plateforme', [PlatformController::class, 'update'])->name('platform.update');

@@ -3,6 +3,13 @@
 <h1 class="text-3xl font-extrabold text-navy">Vue d'ensemble</h1>
 <p class="mt-1 text-muted">Tous vos clients, toutes solutions confondues.</p>
 
+@if ($n = \App\Models\Order::newCount())
+    <a href="{{ route('orders.index', ['statut' => 'nouvelle']) }}" class="card mt-6 flex items-center justify-between gap-4 border-amber-300 bg-amber-50 p-5 hover:border-amber-500">
+        <span><b class="text-navy">{{ $n }} nouvelle(s) commande(s) depuis le site</b><span class="block text-sm text-muted">Appelez le client pour confirmer et activer sa formule.</span></span>
+        <span class="btn btn-sm">Voir</span>
+    </a>
+@endif
+
 @foreach ($bots as $bot)
     <section class="card mt-6 flex flex-wrap items-center justify-between gap-4 p-5 {{ $bot['paused'] ? 'border-amber-300 bg-amber-50' : '' }}">
         <div>

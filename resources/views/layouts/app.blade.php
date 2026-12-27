@@ -21,6 +21,9 @@
         <nav class="flex flex-col gap-1 p-4">
             <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'on' : '' }}">Vue d'ensemble</a>
             <a href="{{ route('clients.index') }}" class="nav-link {{ request()->routeIs('clients.*') ? 'on' : '' }}">Clients 01Solutions</a>
+            @php($newOrders = \App\Models\Order::newCount())
+            <a href="{{ route('orders.index') }}" class="nav-link {{ request()->routeIs('orders.*') ? 'on' : '' }}">Commandes @if ($newOrders)<span class="ms-auto rounded-full bg-amber-400 px-2 text-xs font-extrabold text-navy">{{ $newOrders }}</span>@endif</a>
+            <a href="{{ route('prospects.index') }}" class="nav-link {{ request()->routeIs('prospects.*') ? 'on' : '' }}">Prospection</a>
             @foreach (config('products') as $key => $prod)
                 <div class="mt-4 mb-1 px-3 text-xs font-bold text-[#8ea3c4]">{{ $prod['name'] }}</div>
                 <a href="{{ route('accounts.index', $key) }}" class="nav-link {{ $current === $key && request()->routeIs('accounts.*') ? 'on' : '' }}">Clients</a>
@@ -40,7 +43,7 @@
             <span class="flex items-center gap-2"><img src="{{ asset('img/logo-01-white.png') }}" alt="01" width="51" height="28" class="h-7 w-auto"><b class="font-semibold text-[#6cc4f5]">Admin</b></span>
             <button type="button" data-toggle-nav class="btn btn-sm bg-white/10 hover:bg-white/20" aria-controls="side">Menu</button>
         </header>
-        <main class="mx-auto max-w-6xl px-4 sm:px-8 py-8">
+        <main class="mx-auto {{ ($wide ?? false) ? 'max-w-none' : 'max-w-6xl' }} px-4 sm:px-8 py-8">
             @if (session('status'))
                 <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>
             @endif

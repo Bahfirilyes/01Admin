@@ -39,3 +39,23 @@
     .nav-link { @apply flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-[#b9c8de] hover:bg-white/8 hover:text-white; }
     .nav-link.on { @apply bg-white/12 text-white; }
 }
+
+/* Tableau de prospection (façon tableur) */
+@layer components {
+    .sheet { @apply w-full border-collapse text-sm; }
+    .sheet th { @apply sticky top-0 border-b border-line bg-soft px-2 py-2.5 text-start text-xs font-extrabold whitespace-nowrap text-navy uppercase; }
+    .sheet td { @apply border-b border-line px-1 py-1 align-top; }
+    .sheet tr.due td { @apply bg-amber-50; }
+    .sheet tr.due td:first-child { box-shadow: inset 3px 0 0 var(--color-amber-400); }
+    .sheet .cell { @apply block min-h-9 w-full min-w-24 rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-ink outline-none hover:border-line focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20; }
+    .sheet .cell.saved { @apply border-emerald-400 bg-emerald-50; }
+    .sheet .cell.failed { @apply border-red-400 bg-red-50; }
+    .sheet .notes { @apply min-w-64 resize-none overflow-hidden; field-sizing: content; }
+    .sheet .pill-select { @apply w-36 rounded-full text-xs font-bold; }
+    .icon-btn { @apply inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-soft; }
+    .chip { @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[13px] font-semibold text-navy hover:border-navy; }
+    .chip b { @apply rounded-full bg-soft px-1.5 text-xs; }
+    .chip.on { @apply border-navy bg-navy text-white; }
+    .chip.on b { @apply bg-white/20; }
+    .chip.warn { @apply border-amber-300 bg-amber-50 text-amber-900; }
+}
