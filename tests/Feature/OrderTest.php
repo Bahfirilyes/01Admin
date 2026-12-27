@@ -14,36 +14,32 @@ class OrderTest extends TestCase
 
     private function order(array $over = []): array
     {
-        return $over + ['plan' => 'essentiel_promo', 'shop' => 'Pharmacie El Chifa', 'name' => 'Amel', 'phone' => '0661 11 22 33', 'city' => 'Blida', 'activity' => 'Pharmacie', 'price' => 1, 'lang' => 'fr'];
+        return $over + ['plan' => 'essentiel_an', 'shop' => 'Pharmacie El Chifa', 'name' => 'Amel', 'phone' => '0661 11 22 33', 'city' => 'Blida', 'activity' => 'Pharmacie', 'price' => 1, 'lang' => 'fr'];
     }
 
-    public function test_commande_promo_recue_dans_l_admin(): void
+    public function test_commande_recue_dans_l_admin(): void
     {
         Carbon::setTestNow('2026-12-28 10:00:00');
 
         // le prix envoyé par le site est ignoré : c'est celui de la configuration qui compte
         $this->post('/api/commandes', $this->order(), ['Origin' => 'https://01consulting.eu'])
-            ->assertOk()->assertJson(['ok' => true, 'price' => 5900]);
+            ->assertOk()->assertJson(['ok' => true, 'price' => 3500]);
         $o = Order::sole();
-        $this->assertSame(5900, $o->price);
+        $this->assertSame(3500, $o->price);
         $this->assertSame('nouvelle', $o->status);
         $this->assertSame('213661112233', $o->waNumber());
 
         $this->actingAs(User::factory()->create());
-        $this->get('/commandes')->assertOk()->assertSee('Pharmacie El Chifa')->assertSee('5 900 DA')->assertSee('Essentiel · 1 an (promo)');
+        $this->get('/commandes')->assertOk()->assertSee('Pharmacie El Chifa')->assertSee('3 500 DA')->assertSee('Essentiel · 1 an');
         $this->put("/commandes/{$o->id}", ['status' => 'payee', 'notes' => 'Payé BaridiMob'])->assertRedirect();
         $this->assertSame('payee', $o->fresh()->status);
     }
 
-    public function test_promo_terminee_apres_le_1er_janvier(): void
+    public function test_formules_a_l_annee_seulement(): void
     {
-        Carbon::setTestNow('2027-01-01 23:59:00');
-        $this->postJson('/api/commandes', $this->order())->assertOk();
-
-        Carbon::setTestNow('2027-01-02 00:00:01');
-        $this->postJson('/api/commandes', $this->order())->assertStatus(422)->assertJsonValidationErrors('plan');
-        $this->postJson('/api/commandes', $this->order(['plan' => 'pro_offre']))->assertOk()->assertJson(['price' => 12000]);
-        $this->assertEqualsCanonicalizing(['pro_offre', 'essentiel_mois', 'essentiel_an', 'pro_mois', 'pro_an'], array_column($this->getJson('/api/commandes/formules')->json(), 'key'));
+        $this->assertSame(['essentiel_an', 'pro_an'], array_column($this->getJson('/api/commandes/formules')->json(), 'key'));
+        $this->postJson('/api/commandes', $this->order(['plan' => 'pro_an']))->assertOk()->assertJson(['price' => 5900]);
+        $this->postJson('/api/commandes', $this->order(['plan' => 'essentiel_mois']))->assertStatus(422)->assertJsonValidationErrors('plan');
     }
 
     public function test_champs_obligatoires_et_robot(): void
