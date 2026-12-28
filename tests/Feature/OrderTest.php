@@ -53,4 +53,35 @@ class OrderTest extends TestCase
     {
         $this->get('/commandes')->assertRedirect('/login');
     }
+
+    public function test_commandes_du_robot_whatsapp_reprises(): void
+    {
+        config(['products' => ['fidelite' => ['url' => 'http://fidelite.test', 'token' => 't'] + config('products.fidelite')]]);
+        \Illuminate\Support\Facades\Http::fake([
+            'fidelite.test/api/admin/whatsapp/orders*' => \Illuminate\Support\Facades\Http::response(['data' => [
+                ['id' => 4, 'plan' => 'essentiel', 'nfc' => true, 'label' => 'Essentiel · 1 an + affiche NFC', 'payment' => 'cod', 'price' => 5000,
+                    'shop' => 'Coiffure Amine', 'name' => 'Amine', 'phone' => '0555000111', 'city' => 'Blida, Boufarik', 'created_at' => '2026-12-29T10:00:00+01:00'],
+                ['id' => 5, 'plan' => null, 'nfc' => true, 'label' => 'affiche NFC', 'payment' => 'baridimob', 'price' => 1500,
+                    'shop' => 'Café Nour', 'name' => null, 'phone' => '', 'city' => 'Alger', 'created_at' => '2026-12-29T11:00:00+01:00'],
+            ]]),
+            'fidelite.test/*' => \Illuminate\Support\Facades\Http::response([], 500),
+        ]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/commandes')->assertOk()
+            ->assertSee('Coiffure Amine')->assertSee('Essentiel · 1 an + affiche NFC')->assertSee('Robot WhatsApp')
+            ->assertSee('en espèces à la livraison (COD)')->assertSee('Café Nour');
+
+        $o = Order::where('whatsapp_order_id', 4)->sole();
+        $this->assertSame(['essentiel_an+nfc', 5000, 'an', 'nouvelle', 'fidelite'], [$o->plan, $o->price, $o->period, $o->status, $o->product]);
+        $nfc = Order::where('whatsapp_order_id', 5)->sole();
+        $this->assertSame(['nfc', 'unique', 'Café Nour', '?'], [$nfc->plan, $nfc->period, $nfc->name, $nfc->phone]);
+
+        // nouvelle reprise : demande seulement après la dernière, pas de doublon
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->actingAs($user)->get('/commandes')->assertOk();
+        $this->assertSame(2, Order::count());
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), 'whatsapp/orders?after=5'));
+    }
 }
+

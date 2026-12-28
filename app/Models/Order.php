@@ -14,7 +14,7 @@ class Order extends Model
         'annulee' => ['Annulée', 'bg-slate-100 text-slate-600'],
     ];
 
-    protected $fillable = ['product', 'plan', 'plan_label', 'price', 'period', 'shop', 'name', 'phone', 'city', 'activity', 'message', 'lang', 'status', 'notes', 'ip'];
+    protected $fillable = ['product', 'whatsapp_order_id', 'plan', 'plan_label', 'price', 'period', 'shop', 'name', 'phone', 'city', 'activity', 'message', 'lang', 'status', 'notes', 'ip'];
 
     protected function casts(): array
     {

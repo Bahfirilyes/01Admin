@@ -25,9 +25,10 @@
                 <p class="text-sm text-ink">{{ $o->name }} · {{ $o->city }}{{ $o->activity ? ' · '.$o->activity : '' }}</p>
             </div>
             <div class="text-end">
+                @if ($o->whatsapp_order_id)<span class="pill bg-emerald-50 text-emerald-700">Robot WhatsApp</span>@endif
                 <span class="pill {{ $st[$o->status][1] ?? '' }}">{{ $st[$o->status][0] ?? $o->status }}</span>
                 <p class="mt-1 font-extrabold text-navy">{{ $o->plan_label }}</p>
-                <p class="text-lg font-extrabold text-brand">{{ number_format($o->price, 0, ',', ' ') }} DA <span class="text-sm font-semibold text-muted">/ {{ $o->period }}</span></p>
+                <p class="text-lg font-extrabold text-brand">{{ number_format($o->price, 0, ',', ' ') }} DA @if ($o->period !== 'unique')<span class="text-sm font-semibold text-muted">/ {{ $o->period }}</span>@endif</p>
             </div>
         </div>
 

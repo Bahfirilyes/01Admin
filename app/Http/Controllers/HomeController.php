@@ -10,6 +10,9 @@ class HomeController extends Controller
 {
     public function __invoke()
     {
+        // commandes prises par le robot WhatsApp : reprises avant de compter les nouvelles
+        \App\Services\WhatsAppOrders::sync();
+
         $products = ProductClient::all()->map(function (ProductClient $p) {
             try {
                 $expiring = $p->get('accounts', ['f' => 'expiring']);
