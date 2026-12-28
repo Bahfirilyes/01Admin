@@ -83,7 +83,17 @@ class ProductSettingsController extends Controller
         return back()->with('status', $res['message']);
     }
 
-    public function reminders(string $product)
+    /** Reçu de paiement envoyé au robot mais virement pas reçu : annule l'activation automatique. */
+    public function cancelPayment(string $product, int $payment)
+    {
+        $p = ProductClient::for($product);
+        abort_unless(config("products.$product.whatsapp"), 404);
+        $res = $p->post("whatsapp/payments/$payment/cancel");
+
+        return back()->with('status', $res['message']);
+    }
+
+        public function reminders(string $product)
     {
         $p = ProductClient::for($product);
         $res = $p->post('reminders');

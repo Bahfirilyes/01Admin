@@ -118,4 +118,28 @@ class WhatsAppShortcutTest extends TestCase
             ->assertSee('À accompagner')->assertSee('Aider à démarrer sur WhatsApp')->assertSee('Carte créée par le robot');
         Http::assertSent(fn ($r) => str_contains($r->url(), 'accounts') && ($r->data()['f'] ?? null) === 'onboarding');
     }
+
+    public function test_paiements_recus_par_le_robot_et_annulation(): void
+    {
+        config(['products' => ['fidelite' => ['url' => 'http://fidelite.test', 'token' => 't'] + config('products.fidelite')]]);
+        Http::fake([
+            'fidelite.test/api/admin/whatsapp/payments/7/cancel' => Http::response(['message' => 'Paiement annulé : « Coiffure Amine » revient à sa formule précédente.']),
+            'fidelite.test/api/admin/whatsapp' => Http::response(['configured' => true, 'paused' => false, 'conversations_today' => 1, 'flash_offer' => null, 'payments' => [
+                ['id' => 7, 'shop' => 'Coiffure Amine', 'contact' => 'Amine', 'phone' => '213555000111', 'plan' => 'Essentiel', 'amount' => 3500, 'status' => 'activated', 'reason' => null, 'expires_at' => '28/12/2027', 'at' => '28/12 10:00'],
+                ['id' => 8, 'shop' => null, 'contact' => 'Nour', 'phone' => null, 'plan' => 'Pro', 'amount' => 3500, 'status' => 'pending', 'reason' => 'montant insuffisant (3500 DA pour 5900 DA)', 'expires_at' => null, 'at' => '28/12 11:00'],
+            ]]),
+            'fidelite.test/api/admin/meta' => Http::response(['product' => ['account' => 'commerce', 'accounts' => 'commerces']]),
+            'fidelite.test/api/admin/accounts*' => Http::response(['counts' => ['all' => 0, 'expiring' => 0, 'expired' => 0, 'suspended' => 0], 'data' => []]),
+        ]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/')->assertOk()
+            ->assertSee('Paiements reçus par le robot')->assertSee('Coiffure Amine')->assertSee("Activé jusqu'au 28/12/2027", false)
+            ->assertSee('Nour')->assertSee('montant insuffisant (3500 DA pour 5900 DA)')->assertSee('Pas reçu : annuler');
+
+        $this->actingAs($user)->from('/')->post('/p/fidelite/whatsapp/paiements/7/annuler')
+            ->assertRedirect('/')->assertSessionHas('status', 'Paiement annulé : « Coiffure Amine » revient à sa formule précédente.');
+        Http::assertSent(fn ($r) => $r->method() === 'POST' && str_ends_with($r->url(), '/whatsapp/payments/7/cancel'));
+    }
 }
+

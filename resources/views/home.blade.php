@@ -54,6 +54,31 @@
                 </form>
             </div>
         @endif
+        @if (! empty($bot['payments']))
+            <div class="w-full border-t border-line pt-4">
+                <h3 class="font-extrabold text-navy">Paiements reçus par le robot <span class="text-sm font-normal text-muted">(30 derniers jours) : vérifiez chaque virement sur votre compte BaridiMob</span></h3>
+                <ul class="mt-2 divide-y divide-line text-sm">
+                    @foreach ($bot['payments'] as $pay)
+                        <li class="flex flex-wrap items-center justify-between gap-3 py-2">
+                            <span>
+                                <b>{{ $pay['shop'] ?? ($pay['contact'] ?? 'Client inconnu') }}</b>
+                                @if ($pay['phone']) · <a class="underline" href="https://wa.me/{{ $pay['phone'] }}" target="_blank" rel="noopener">{{ $pay['phone'] }}</a> @endif
+                                · {{ $pay['plan'] }} · {{ number_format($pay['amount'], 0, ',', ' ') }} DA · {{ $pay['at'] }}
+                                @if ($pay['status'] === 'activated')<span class="pill bg-emerald-50 text-emerald-700">Activé jusqu'au {{ $pay['expires_at'] }}</span>
+                                @elseif ($pay['status'] === 'pending')<span class="pill bg-amber-100 text-amber-800">À activer vous-même : {{ $pay['reason'] }}</span>
+                                @else<span class="pill bg-slate-100 text-slate-600">Annulé</span>@endif
+                            </span>
+                            @if ($pay['status'] !== 'cancelled')
+                                <form method="post" action="{{ route('products.whatsapp-payment-cancel', [$bot['client']->key, $pay['id']]) }}"
+                                      onsubmit="return confirm('{{ $pay['status'] === 'activated' ? 'Virement non reçu ? Le commerce revient à sa formule et à son échéance précédentes.' : 'Classer ce reçu comme annulé ?' }}')">
+                                    @csrf <button class="btn btn-sm btn-line">{{ $pay['status'] === 'activated' ? 'Pas reçu : annuler' : 'Classer' }}</button>
+                                </form>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     </section>
 @endforeach
 
