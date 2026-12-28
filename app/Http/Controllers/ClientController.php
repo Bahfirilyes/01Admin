@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** Clients 01Solutions : un compte unique qui regroupe les produits d'un même client. */
+/** Clients 01Consulting : un compte unique qui regroupe les produits d'un même client. */
 class ClientController extends Controller
 {
     public function index(Request $request)
@@ -39,7 +39,7 @@ class ClientController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', Rule::unique('clients', 'email')],
             'whatsapp' => ['nullable', 'string', 'max:20'],
-        ], ['email.unique' => 'Un client 01Solutions existe déjà avec cet e-mail.'], ['name' => 'nom']);
+        ], ['email.unique' => 'Un client 01Consulting existe déjà avec cet e-mail.'], ['name' => 'nom']);
 
         $password = Client::newPassword();
         $client = Client::create([
@@ -86,7 +86,7 @@ class ClientController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', Rule::unique('clients', 'email')->ignore($client->id)],
             'whatsapp' => ['nullable', 'string', 'max:20'],
-        ], ['email.unique' => 'Un autre client 01Solutions a déjà cet e-mail.'], ['name' => 'nom']);
+        ], ['email.unique' => 'Un autre client 01Consulting a déjà cet e-mail.'], ['name' => 'nom']);
         $client->update(['name' => $data['name'], 'email' => $data['email'], 'whatsapp' => self::whatsapp($data['whatsapp'] ?? null)]);
 
         return back()->with('status', 'Client mis à jour.');

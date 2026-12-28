@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Str;
 
-/** Client 01Solutions : un seul compte pour voir et gérer tous ses produits (espace /espace). */
+/** Client 01Consulting : un seul compte pour voir et gérer tous ses produits (espace /espace). */
 class Client extends Authenticatable
 {
     protected $fillable = ['name', 'email', 'whatsapp', 'password', 'last_login_at'];

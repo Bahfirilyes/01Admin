@@ -65,7 +65,7 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// Espace client 01Solutions : un seul compte pour voir et gérer tous ses produits
+// Espace client 01Consulting : un seul compte pour voir et gérer tous ses produits
 Route::prefix('espace')->name('portal.')->group(function () {
     Route::middleware('guest:client')->group(function () {
         Route::get('/connexion', [Portal\AuthController::class, 'show'])->name('login');

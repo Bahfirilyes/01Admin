@@ -1,7 +1,7 @@
 @extends('layouts.portal', ['title' => 'Mes produits'])
 @section('content')
 <h1 class="text-3xl font-extrabold text-navy">Bonjour {{ $client->name }}</h1>
-<p class="mt-1 text-muted">Vos produits 01Solutions. « Gérer » ouvre chaque produit, déjà connecté.</p>
+<p class="mt-1 text-muted">Vos produits 01Consulting. « Gérer » ouvre chaque produit, déjà connecté.</p>
 
 <div class="mt-8 grid gap-5 md:grid-cols-2">
 @forelse ($cards as $card)
@@ -36,7 +36,7 @@
             @if (in_array($a['status'], ['expiring', 'expired', 'suspended']))
                 <p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                     {{ $a['status'] === 'suspended' ? 'Ce produit est suspendu.' : ($a['status'] === 'expired' ? 'L\'abonnement est arrivé à échéance.' : 'L\'abonnement arrive bientôt à échéance.') }}
-                    Contactez 01Solutions pour le renouveler.
+                    Contactez 01Consulting pour le renouveler.
                 </p>
             @endif
             <form method="post" action="{{ route('portal.open', $card['link']) }}" class="mt-auto pt-5" @if ($meta['portal_new_tab'] ?? false) target="_blank" @endif>
@@ -48,7 +48,7 @@
         @endif
     </section>
 @empty
-    <p class="card p-6 text-muted md:col-span-2">Aucun produit n'est encore rattaché à votre compte. Contactez 01Solutions.</p>
+    <p class="card p-6 text-muted md:col-span-2">Aucun produit n'est encore rattaché à votre compte. Contactez 01Consulting.</p>
 @endforelse
 </div>
 @endsection

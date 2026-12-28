@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>{{ $title ?? 'Mon espace' }} · 01Solutions</title>
+    <title>{{ $title ?? 'Mon espace' }} · 01Consulting</title>
     <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
         <a href="{{ route('portal.home') }}" class="flex items-center gap-2">
             <img src="{{ asset('img/logo-01-white.png') }}" alt="01" width="51" height="28" class="h-7 w-auto">
-            <span class="leading-tight"><b class="block font-semibold text-[#6cc4f5]">Mon espace</b><span class="text-xs text-[#8ea3c4]">01Solutions</span></span>
+            <span class="leading-tight"><b class="block font-semibold text-[#6cc4f5]">Mon espace</b><span class="text-xs text-[#8ea3c4]">01Consulting</span></span>
         </a>
         <nav class="flex flex-wrap items-center gap-1 text-sm font-semibold">
             <a href="{{ route('portal.home') }}" class="rounded-lg px-3 py-2 {{ request()->routeIs('portal.home') ? 'bg-white/12' : 'text-[#b9c8de] hover:text-white' }}">Mes produits</a>

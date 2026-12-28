@@ -29,7 +29,7 @@ class AccountController extends Controller
     {
         $p = ProductClient::for($product);
         $res = $p->post('accounts', $request->except('_token'));
-        // même e-mail qu'un client 01Solutions : le nouveau produit apparaît dans son espace
+        // même e-mail qu'un client 01Consulting : le nouveau produit apparaît dans son espace
         $client = app(ClientLinker::class)->linkNewAccount($product, $res['account']);
 
         return redirect()->route('accounts.index', ['product' => $product, 'q' => $res['account']['slug']])

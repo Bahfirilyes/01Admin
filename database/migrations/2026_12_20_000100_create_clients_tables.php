@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // client 01Solutions : un seul compte pour tous ses produits (espace /espace)
+        // client 01Consulting : un seul compte pour tous ses produits (espace /espace)
         Schema::create('clients', function (Blueprint $table) {
             $table->id();
             $table->string('name', 120);

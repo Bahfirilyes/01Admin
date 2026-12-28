@@ -1,7 +1,7 @@
 @extends('layouts.portal', ['title' => 'Mot de passe'])
 @section('content')
 <h1 class="text-3xl font-extrabold text-navy">Mot de passe</h1>
-<p class="mt-1 text-muted">Le mot de passe de votre espace 01Solutions (celui de vos produits n'est pas modifié).</p>
+<p class="mt-1 text-muted">Le mot de passe de votre espace 01Consulting (celui de vos produits n'est pas modifié).</p>
 <form method="post" action="{{ route('portal.password') }}" class="card mt-6 grid max-w-lg gap-5 p-6">
     @csrf @method('put')
     <div>

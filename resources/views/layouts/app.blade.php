@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>{{ $title ?? 'Administration' }} · 01Solutions Admin</title>
+    <title>{{ $title ?? 'Administration' }} · 01Consulting Admin</title>
     <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
@@ -16,11 +16,11 @@
     <aside id="side" class="max-lg:hidden bg-navy text-white lg:fixed lg:inset-y-0 lg:w-64 flex flex-col">
         <div class="hidden lg:flex items-center gap-2 px-6 h-18 border-b border-white/10">
             <img src="{{ asset('img/logo-01-white.png') }}" alt="01" width="58" height="32" class="h-8 w-auto">
-            <div class="leading-tight"><b class="block text-lg font-semibold text-[#6cc4f5]">Admin</b><span class="text-xs text-[#8ea3c4]">01Solutions</span></div>
+            <div class="leading-tight"><b class="block text-lg font-semibold text-[#6cc4f5]">Admin</b><span class="text-xs text-[#8ea3c4]">01Consulting</span></div>
         </div>
         <nav class="flex flex-col gap-1 p-4">
             <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'on' : '' }}">Vue d'ensemble</a>
-            <a href="{{ route('clients.index') }}" class="nav-link {{ request()->routeIs('clients.*') ? 'on' : '' }}">Clients 01Solutions</a>
+            <a href="{{ route('clients.index') }}" class="nav-link {{ request()->routeIs('clients.*') ? 'on' : '' }}">Clients 01Consulting</a>
             @php($newOrders = \App\Models\Order::newCount())
             <a href="{{ route('orders.index') }}" class="nav-link {{ request()->routeIs('orders.*') ? 'on' : '' }}">Commandes @if ($newOrders)<span class="ms-auto rounded-full bg-amber-400 px-2 text-xs font-extrabold text-navy">{{ $newOrders }}</span>@endif</a>
             <a href="{{ route('prospects.index') }}" class="nav-link {{ request()->routeIs('prospects.*') ? 'on' : '' }}">Prospection</a>

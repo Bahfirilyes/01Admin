@@ -1,4 +1,4 @@
-# Admin central 01Solutions
+# Admin central 01Consulting
 
 Une seule administration pour toutes les solutions : **MenuQR**, **01Fidélité**, puis les suivantes.
 

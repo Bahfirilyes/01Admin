@@ -1,6 +1,6 @@
 @extends('layouts.app', ['title' => $client->name])
 @section('content')
-<a href="{{ route('clients.index') }}" class="text-sm font-semibold text-brand">← Clients 01Solutions</a>
+<a href="{{ route('clients.index') }}" class="text-sm font-semibold text-brand">← Clients 01Consulting</a>
 <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
     <div>
         <h1 class="text-3xl font-extrabold text-navy">{{ $client->name }}</h1>
@@ -13,7 +13,7 @@
 </div>
 
 @if ($c = session('credentials'))
-    @include('partials.credentials', ['c' => $c, 'product' => '01Solutions'])
+    @include('partials.credentials', ['c' => $c, 'product' => '01Consulting'])
 @endif
 
 <h2 class="mt-10 text-xl font-extrabold text-navy">Produits dans son espace</h2>
@@ -113,7 +113,7 @@
     <form method="post" action="{{ route('clients.destroy', $client) }}" class="card grid content-start gap-3 border-red-200 p-6">
         @csrf @method('delete')
         <h2 class="font-extrabold text-red-800">Supprimer le client</h2>
-        <p class="text-sm text-red-900/80">Supprime seulement son compte 01Solutions (l'espace client). Ses produits (restaurant, carte, 01Resto…) ne sont pas touchés.</p>
+        <p class="text-sm text-red-900/80">Supprime seulement son compte 01Consulting (l'espace client). Ses produits (restaurant, carte, 01Resto…) ne sont pas touchés.</p>
         <div>
             <label class="label" for="confirm">Tapez <b>{{ $client->email }}</b> pour confirmer</label>
             <input class="input" id="confirm" name="confirm" autocomplete="off">

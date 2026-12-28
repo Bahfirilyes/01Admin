@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
-/** Connexion des clients 01Solutions à leur espace (tous leurs produits avec un seul compte). */
+/** Connexion des clients 01Consulting à leur espace (tous leurs produits avec un seul compte). */
 class AuthController extends Controller
 {
     public function show()

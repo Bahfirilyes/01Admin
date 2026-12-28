@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Réglages communs (identité 01Solutions, échéances, e-mails) : saisis une fois,
+ * Réglages communs (identité 01Consulting, échéances, e-mails) : saisis une fois,
  * envoyés à tous les produits.
  */
 class PlatformController extends Controller

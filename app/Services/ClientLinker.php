@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 /**
  * Relie les comptes des produits (restaurant MenuQR, commerce 01Fidélité, instance 01Resto…)
- * aux clients 01Solutions, et prépare les cartes « Mes produits » de leur espace.
+ * aux clients 01Consulting, et prépare les cartes « Mes produits » de leur espace.
  */
 class ClientLinker
 {

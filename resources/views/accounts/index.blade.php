@@ -85,7 +85,7 @@
                     @php($fo = $meta['flash_offer'] ?? null)
                     @php($msg = "Bonjour {$a['owner']['name']}, l'abonnement {$p->name()} de {$a['name']} ".($a['status'] === 'expired' ? 'a expiré le ' : 'se termine le ').\Illuminate\Support\Carbon::parse($a['expires_at'])->format('d/m/Y').'. '
                         .(($fo['active'] ?? false) ? "Offre limitée : 1 an de {$fo['plan_name']} pour ".number_format($fo['price'], 0, ',', ' ')." DA au lieu de ".number_format($fo['regular'], 0, ',', ' ')." DA, il reste {$fo['left']} place(s). " : '')
-                        .'Souhaitez-vous le renouveler ? — 01Solutions')
+                        .'Souhaitez-vous le renouveler ? — 01Consulting')
                     <a class="mt-2 inline-flex items-center gap-1 font-bold text-[#1faa53] hover:underline" href="https://wa.me/{{ $a['whatsapp'] }}?text={{ rawurlencode($msg) }}" target="_blank" rel="noopener">Relancer sur WhatsApp ↗</a>
                 @endif
             </div>

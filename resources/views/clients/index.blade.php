@@ -1,9 +1,9 @@
-@extends('layouts.app', ['title' => 'Clients 01Solutions'])
+@extends('layouts.app', ['title' => 'Clients 01Consulting'])
 @section('content')
 <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
         <p class="text-sm font-bold text-brand">Tous les produits</p>
-        <h1 class="text-3xl font-extrabold text-navy">Clients 01Solutions</h1>
+        <h1 class="text-3xl font-extrabold text-navy">Clients 01Consulting</h1>
         <p class="mt-1 max-w-2xl text-muted">Un compte unique par client : il voit et gère tous ses produits depuis son espace ({{ route('portal.login') }}).</p>
     </div>
     <a class="btn" href="{{ route('clients.create') }}">Nouveau client</a>
@@ -31,7 +31,7 @@
         </div>
     </a>
 @empty
-    <p class="card p-6 text-muted">Aucun client 01Solutions{{ request('q') ? ' pour cette recherche' : '' }}. Créez-en un : ses produits ayant le même e-mail seront rattachés automatiquement.</p>
+    <p class="card p-6 text-muted">Aucun client 01Consulting{{ request('q') ? ' pour cette recherche' : '' }}. Créez-en un : ses produits ayant le même e-mail seront rattachés automatiquement.</p>
 @endforelse
 </div>
 <div class="mt-6">{{ $clients->links() }}</div>
