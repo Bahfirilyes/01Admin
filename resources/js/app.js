@@ -50,10 +50,10 @@ if (sheet) {
 
     const save = (field) => {
         const row = field.closest('tr[data-row]');
-        if (field.value === field.dataset.last) return;
+        if (field.value === field.dataset.prev) return;
         send(row.dataset.url, 'PUT', { [field.name]: field.value || null })
             .then((res) => {
-                field.dataset.last = field.value;
+                field.dataset.prev = field.value;
                 flash(field, 'saved');
                 if (field.name === 'status') {
                     Object.values(classes).forEach((c) => field.classList.remove(...c.split(' ')));
@@ -74,7 +74,7 @@ if (sheet) {
 
     const timers = new WeakMap();
     sheet.addEventListener('focusin', (e) => {
-        if (e.target.matches('.cell') && e.target.dataset.last === undefined) e.target.dataset.last = e.target.value;
+        if (e.target.matches('.cell') && e.target.dataset.prev === undefined) e.target.dataset.prev = e.target.value;
     });
     sheet.addEventListener('change', (e) => e.target.matches('.cell') && save(e.target));
     sheet.addEventListener('input', (e) => {
