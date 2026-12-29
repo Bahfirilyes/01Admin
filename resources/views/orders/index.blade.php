@@ -39,6 +39,11 @@
                    href="https://wa.me/{{ $wa }}?text={{ rawurlencode('Bonjour '.$o->name.', merci pour votre commande 01Fidélité ('.$o->plan_label.' à '.number_format($o->price, 0, ',', ' ').' DA). Je vous appelle pour l\'activer.') }}">💬 WhatsApp</a>
             @endif
             <a class="btn btn-sm btn-line" href="{{ route('accounts.create', $o->product) }}">Créer son compte</a>
+            @if ($paid = $o->payments->sum('amount'))
+                <a class="btn btn-sm btn-line" href="{{ route('payments.index', ['q' => $o->shop]) }}">✓ Payé : {{ \App\Models\Payment::money($paid) }}</a>
+            @else
+                <a class="btn btn-sm" href="{{ route('payments.create', ['commande' => $o->id]) }}">Noter le paiement</a>
+            @endif
         </div>
 
         @if ($o->message)

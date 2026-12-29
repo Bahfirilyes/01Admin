@@ -33,6 +33,11 @@ class Order extends Model
         })->all();
     }
 
+    public function payments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public static function newCount(): int
     {
         return static::where('status', 'nouvelle')->count();

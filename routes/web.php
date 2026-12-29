@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\ProductSettingsController;
 use App\Http\Controllers\ProspectController;
@@ -32,6 +34,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/commandes', [OrderController::class, 'index'])->name('orders.index');
     Route::put('/commandes/{order}', [OrderController::class, 'update'])->name('orders.update');
     Route::delete('/commandes/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
+
+    Route::get('/paiements', [PaymentController::class, 'index'])->name('payments.index');
+    Route::get('/paiements/nouveau', [PaymentController::class, 'create'])->name('payments.create');
+    Route::get('/paiements/export', [PaymentController::class, 'export'])->name('payments.export');
+    Route::post('/paiements', [PaymentController::class, 'store'])->name('payments.store');
+    Route::delete('/paiements/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
+
+    Route::get('/envois', [CampaignController::class, 'index'])->name('campaigns.index');
+    Route::get('/envois/nouveau', [CampaignController::class, 'create'])->name('campaigns.create');
+    Route::post('/envois', [CampaignController::class, 'store'])->name('campaigns.store');
+    Route::get('/envois/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+    Route::get('/envois/{campaign}/modifier', [CampaignController::class, 'edit'])->name('campaigns.edit');
+    Route::put('/envois/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
+    Route::post('/envois/{campaign}/liste', [CampaignController::class, 'prepare'])->name('campaigns.prepare');
+    Route::post('/envois/{campaign}/statut', [CampaignController::class, 'status'])->name('campaigns.status');
+    Route::post('/envois/{campaign}/destinataires/{recipient}', [CampaignController::class, 'toggle'])->name('campaigns.toggle');
+    Route::delete('/envois/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
 
     Route::get('/prospection', [ProspectController::class, 'index'])->name('prospects.index');
     Route::get('/prospection/export', [ProspectController::class, 'export'])->name('prospects.export');

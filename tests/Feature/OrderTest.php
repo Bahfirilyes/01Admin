@@ -37,7 +37,7 @@ class OrderTest extends TestCase
 
     public function test_formules_a_l_annee_seulement(): void
     {
-        $this->assertSame(['essentiel_an', 'pro_an'], array_column($this->getJson('/api/commandes/formules')->json(), 'key'));
+        $this->assertSame(['essentiel_an', 'pro_an', 'pack_essentiel_an', 'pack_pro_an'], array_column($this->getJson('/api/commandes/formules')->json(), 'key'));
         $this->postJson('/api/commandes', $this->order(['plan' => 'pro_an']))->assertOk()->assertJson(['price' => 5900]);
         $this->postJson('/api/commandes', $this->order(['plan' => 'essentiel_mois']))->assertStatus(422)->assertJsonValidationErrors('plan');
     }

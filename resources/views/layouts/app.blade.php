@@ -23,7 +23,9 @@
             <a href="{{ route('clients.index') }}" class="nav-link {{ request()->routeIs('clients.*') ? 'on' : '' }}">Clients 01Consulting</a>
             @php($newOrders = \App\Models\Order::newCount())
             <a href="{{ route('orders.index') }}" class="nav-link {{ request()->routeIs('orders.*') ? 'on' : '' }}">Commandes @if ($newOrders)<span class="ms-auto rounded-full bg-amber-400 px-2 text-xs font-extrabold text-navy">{{ $newOrders }}</span>@endif</a>
+            <a href="{{ route('payments.index') }}" class="nav-link {{ request()->routeIs('payments.*') ? 'on' : '' }}">Paiements</a>
             <a href="{{ route('prospects.index') }}" class="nav-link {{ request()->routeIs('prospects.*') ? 'on' : '' }}">Prospection</a>
+            <a href="{{ route('campaigns.index') }}" class="nav-link {{ request()->routeIs('campaigns.*') ? 'on' : '' }}">Envois groupés</a>
             @foreach (config('products') as $key => $prod)
                 <div class="mt-4 mb-1 px-3 text-xs font-bold text-[#8ea3c4]">{{ $prod['name'] }}</div>
                 <a href="{{ route('accounts.index', $key) }}" class="nav-link {{ $current === $key && request()->routeIs('accounts.*') ? 'on' : '' }}">Clients</a>

@@ -105,7 +105,7 @@ class ProductClient
             throw new ProductUnavailable($this->name(), 'compte introuvable (déjà supprimé ?).', 404);
         }
         if ($response->failed()) {
-            throw new ProductUnavailable($this->name(), 'erreur '.$response->status().($response->json('message') ? ' : '.$response->json('message') : '.'));
+            throw new ProductUnavailable($this->name(), 'erreur '.$response->status().($response->json('message') ? ' : '.$response->json('message') : '.'), $response->status(), (array) $response->json());
         }
 
         return $response->json() ?? [];

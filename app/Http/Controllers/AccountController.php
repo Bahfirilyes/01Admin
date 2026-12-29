@@ -15,7 +15,11 @@ class AccountController extends Controller
         $filter = in_array($request->query('f'), ['all', 'expiring', 'expired', 'suspended', 'unlimited', 'onboarding'], true) ? $request->query('f') : 'all';
         $result = $p->get('accounts', array_filter(['f' => $filter, 'q' => $request->query('q'), 'page' => $request->query('page')]));
 
-        return view('accounts.index', ['p' => $p, 'meta' => $p->meta(), 'filter' => $filter, 'result' => $result]);
+        // dernier paiement noté pour chaque compte affiché
+        $paid = \App\Models\Payment::where('product', $product)->whereIn('account_id', collect($result['data'])->pluck('id'))
+            ->orderBy('paid_at')->orderBy('id')->get()->keyBy('account_id');
+
+        return view('accounts.index', ['p' => $p, 'meta' => $p->meta(), 'filter' => $filter, 'result' => $result, 'paid' => $paid]);
     }
 
     public function create(string $product)

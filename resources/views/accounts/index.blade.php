@@ -54,6 +54,15 @@
 
             <div class="text-sm">
                 <p class="label">Échéance : <b class="text-navy">{{ $a['expires_at'] ? \Illuminate\Support\Carbon::parse($a['expires_at'])->format('d/m/Y') : 'sans limite' }}</b></p>
+                @php($last = $paid[$a['id']] ?? null)
+                <p class="mb-2 text-xs text-muted">
+                    @if ($last)
+                        Dernier paiement : <a class="font-semibold text-navy hover:underline" href="{{ route('payments.index', ['produit' => $p->key, 'compte' => $a['id'], 'annee' => $last->paid_at->year]) }}">{{ \App\Models\Payment::money($last->amount) }} le {{ $last->paid_at->format('d/m/Y') }}</a> ·
+                    @else
+                        Aucun paiement noté ·
+                    @endif
+                    <a class="font-bold text-brand hover:underline" href="{{ route('payments.create', ['product' => $p->key, 'account_id' => $a['id'], 'account_name' => $a['name'], 'plan_label' => $a['plan_name']]) }}">Noter un paiement</a>
+                </p>
                 <div class="flex flex-wrap gap-1.5">
                     @foreach (['1' => '+1 mois', '3' => '+3 mois', '12' => '+1 an'] as $m => $label)
                         <form method="post" action="{{ route('accounts.extend', [$p->key, $a['id']]) }}">@csrf<input type="hidden" name="months" value="{{ $m }}"><button class="btn btn-sm btn-line">{{ $label }}</button></form>

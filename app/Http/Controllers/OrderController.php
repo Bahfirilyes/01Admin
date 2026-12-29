@@ -15,7 +15,7 @@ class OrderController extends Controller
         $status = $request->query('statut');
         $orders = Order::query()
             ->when($status && isset(Order::STATUSES[$status]), fn ($q) => $q->where('status', $status))
-            ->latest()->paginate(30)->withQueryString();
+            ->with("payments")->latest()->paginate(30)->withQueryString();
         $counts = Order::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         return view('orders.index', compact('orders', 'counts', 'status'));

@@ -9,7 +9,7 @@ use RuntimeException;
 class ProductUnavailable extends RuntimeException
 {
     /** @param int $status 404 : le compte n'existe plus dans le produit */
-    public function __construct(public string $product, string $message, public int $status = 0)
+    public function __construct(public string $product, string $message, public int $status = 0, public array $data = [])
     {
         parent::__construct($message);
     }
