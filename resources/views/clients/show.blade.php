@@ -8,13 +8,9 @@
     </div>
     <div class="flex flex-wrap gap-2">
         <form method="post" action="{{ route('clients.sync', $client) }}">@csrf<button class="btn btn-line">Rattacher par e-mail</button></form>
-        <form method="post" action="{{ route('clients.password', $client) }}" data-confirm="Créer un nouveau mot de passe pour {{ $client->name }} ? L'ancien ne fonctionnera plus.">@csrf<button class="btn btn-line">Nouveau mot de passe</button></form>
     </div>
 </div>
 
-@if ($c = session('credentials'))
-    @include('partials.credentials', ['c' => $c, 'product' => '01Consulting'])
-@endif
 
 <h2 class="mt-10 text-xl font-extrabold text-navy">Produits dans son espace</h2>
 <div class="mt-4 grid gap-3">

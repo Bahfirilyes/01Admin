@@ -42,11 +42,6 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
-        // clients 01Consulting (espace /espace)
-        'client' => [
-            'driver' => 'session',
-            'provider' => 'clients',
-        ],
     ],
 
     /*

@@ -41,18 +41,16 @@ class ClientController extends Controller
             'whatsapp' => ['nullable', 'string', 'max:20'],
         ], ['email.unique' => 'Un client 01Consulting existe déjà avec cet e-mail.'], ['name' => 'nom']);
 
-        $password = Client::newPassword();
         $client = Client::create([
             'name' => $data['name'],
             'email' => $data['email'],
             'whatsapp' => self::whatsapp($data['whatsapp'] ?? null),
-            'password' => $password,
+            'password' => Str::random(40), // plus d'espace client : mot de passe inutilisé
         ]);
         $res = $linker->linkByEmail($client);
 
         return redirect()->route('clients.show', $client)
-            ->with('status', "Client « {$client->name} » créé. ".$this->linkedText($res))
-            ->with('credentials', $this->credentials($client, $password));
+            ->with('status', "Client « {$client->name} » créé. ".$this->linkedText($res));
     }
 
     public function show(Request $request, Client $client, ClientLinker $linker)
@@ -92,13 +90,6 @@ class ClientController extends Controller
         return back()->with('status', 'Client mis à jour.');
     }
 
-    public function resetPassword(Client $client)
-    {
-        $password = Client::newPassword();
-        $client->update(['password' => $password, 'remember_token' => Str::random(60)]);
-
-        return back()->with('status', "Nouveau mot de passe pour « {$client->name} ».")->with('credentials', $this->credentials($client, $password));
-    }
 
     /** Rattache automatiquement les comptes produits qui ont le même e-mail. */
     public function sync(Client $client, ClientLinker $linker)
@@ -148,16 +139,6 @@ class ClientController extends Controller
         return redirect()->route('clients.index')->with('status', "Client « {$name} » supprimé. Ses produits ne sont pas touchés.");
     }
 
-    private function credentials(Client $client, string $password): array
-    {
-        return [
-            'account' => $client->name,
-            'whatsapp' => $client->whatsapp,
-            'login' => route('portal.login'),
-            'email' => $client->email,
-            'password' => $password,
-        ];
-    }
 
     private function linkedText(array $res): string
     {

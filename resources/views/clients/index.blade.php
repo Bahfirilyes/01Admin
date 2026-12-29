@@ -4,7 +4,7 @@
     <div>
         <p class="text-sm font-bold text-brand">Tous les produits</p>
         <h1 class="text-3xl font-extrabold text-navy">Clients 01Consulting</h1>
-        <p class="mt-1 max-w-2xl text-muted">Un compte unique par client : il voit et gère tous ses produits depuis son espace ({{ route('portal.login') }}).</p>
+        <p class="mt-1 max-w-2xl text-muted">Vos clients 01Consulting et tous leurs produits (MenuQR, 01Fidélité, 01Salon, 01Resto) regroupés sur une seule fiche. Page réservée à l'administration.</p>
     </div>
     <a class="btn" href="{{ route('clients.create') }}">Nouveau client</a>
 </div>

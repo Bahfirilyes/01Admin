@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ClientController;
-use App\Http\Controllers\Portal;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
@@ -26,7 +25,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
     Route::put('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
     Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
-    Route::post('/clients/{client}/password', [ClientController::class, 'resetPassword'])->name('clients.password');
     Route::post('/clients/{client}/sync', [ClientController::class, 'sync'])->name('clients.sync');
     Route::post('/clients/{client}/attach', [ClientController::class, 'attach'])->name('clients.attach');
     Route::post('/clients/{client}/detach/{link}', [ClientController::class, 'detach'])->name('clients.detach');
@@ -66,17 +64,3 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// Espace client 01Consulting : un seul compte pour voir et gérer tous ses produits
-Route::prefix('espace')->name('portal.')->group(function () {
-    Route::middleware('guest:client')->group(function () {
-        Route::get('/connexion', [Portal\AuthController::class, 'show'])->name('login');
-        Route::post('/connexion', [Portal\AuthController::class, 'store'])->middleware('throttle:10,1');
-    });
-    Route::middleware('auth:client')->group(function () {
-        Route::get('/', [Portal\HomeController::class, 'index'])->name('home');
-        Route::post('/gerer/{link}', [Portal\HomeController::class, 'open'])->name('open');
-        Route::get('/mot-de-passe', [Portal\HomeController::class, 'password'])->name('password');
-        Route::put('/mot-de-passe', [Portal\HomeController::class, 'updatePassword']);
-        Route::post('/deconnexion', [Portal\AuthController::class, 'destroy'])->name('logout');
-    });
-});
