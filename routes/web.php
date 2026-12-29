@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/envois/{campaign}/liste', [CampaignController::class, 'prepare'])->name('campaigns.prepare');
     Route::post('/envois/{campaign}/statut', [CampaignController::class, 'status'])->name('campaigns.status');
     Route::post('/envois/{campaign}/destinataires/{recipient}', [CampaignController::class, 'toggle'])->name('campaigns.toggle');
+    Route::post('/envois/{campaign}/destinataires/{recipient}/main', [CampaignController::class, 'manual'])->name('campaigns.manual');
     Route::delete('/envois/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
 
     Route::get('/prospection', [ProspectController::class, 'index'])->name('prospects.index');

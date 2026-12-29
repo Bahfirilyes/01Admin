@@ -21,6 +21,29 @@ class CampaignRecipient extends Model
         return ['sent_at' => 'datetime'];
     }
 
+    /** Le robot ne peut pas lui écrire (hors 24 h sans modèle, échec, conversation en cours) : l'utilisateur peut, sauf « stop » ou retrait. */
+    public function manualAllowed(): bool
+    {
+        return in_array($this->status, ['exclu', 'echec'], true) && ! $this->blocked();
+    }
+
+    public function blocked(): bool
+    {
+        return str_contains((string) $this->note, 'stop') || str_contains((string) $this->note, 'ne plus recevoir') || $this->note === 'Retiré à la main.';
+    }
+
+    public function scopeManual($q)
+    {
+        return $q->whereIn('status', ['exclu', 'echec'])
+            ->where(fn ($w) => $w->whereNull('note')->orWhere(fn ($n) => $n->where('note', 'not like', '%stop%')->where('note', 'not like', '%ne plus recevoir%')->where('note', '!=', 'Retiré à la main.')));
+    }
+
+    /** Lien qui ouvre WhatsApp sur ce numéro, message déjà écrit. */
+    public function waLink(string $text): string
+    {
+        return 'https://wa.me/'.$this->wa_id.'?text='.rawurlencode($text);
+    }
+
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class);

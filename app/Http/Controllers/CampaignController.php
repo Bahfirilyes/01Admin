@@ -49,14 +49,15 @@ class CampaignController extends Controller
 
     public function show(Request $request, Campaign $campaign)
     {
-        $filter = array_key_exists($request->query('statut'), CampaignRecipient::STATUSES) ? $request->query('statut') : null;
+        $filter = array_key_exists($request->query('statut'), CampaignRecipient::STATUSES) || $request->query('statut') === 'main' ? $request->query('statut') : null;
 
         return view('campaigns.show', [
             'campaign' => $campaign,
             'filter' => $filter,
             'counts' => $campaign->recipients()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
             'modes' => $campaign->recipients()->where('status', 'a_envoyer')->selectRaw('mode, count(*) as n')->groupBy('mode')->pluck('n', 'mode'),
-            'recipients' => $campaign->recipients()->when($filter, fn ($q) => $q->where('status', $filter))->orderBy('id')->paginate(100)->withQueryString(),
+            'manual' => $campaign->recipients()->manual()->count(),
+            'recipients' => $campaign->recipients()->when($filter === 'main', fn ($q) => $q->manual())->when($filter && $filter !== 'main', fn ($q) => $q->where('status', $filter))->orderBy('id')->paginate(100)->withQueryString(),
             'today' => CampaignRecipient::where('status', 'envoye')->where('sent_at', '>=', now()->startOfDay())->count(),
         ]);
     }
@@ -94,6 +95,18 @@ class CampaignController extends Controller
         }
 
         return back()->with('status', ($recipient->name ?: '+'.$recipient->wa_id).($back ? ' remis dans la liste.' : ' retiré de la liste.'));
+    }
+
+    /** Message envoyé par l'utilisateur lui-même depuis son WhatsApp (bouton « Envoyer moi-même »). */
+    public function manual(Campaign $campaign, CampaignRecipient $recipient)
+    {
+        abort_unless($recipient->campaign_id === $campaign->id && $recipient->manualAllowed(), 404);
+        $recipient->update(['status' => 'envoye', 'mode' => 'manuel', 'sent_at' => now(), 'note' => 'Envoyé à la main depuis WhatsApp.']);
+        if ($p = $recipient->prospect_id ? \App\Models\Prospect::find($recipient->prospect_id) : null) {
+            $p->forceFill(['notes' => trim($p->notes."\n".'Offre WhatsApp envoyée à la main le '.now()->format('d/m/Y').' : '.$campaign->name)])->save();
+        }
+
+        return back()->with('status', ($recipient->name ?: '+'.$recipient->wa_id).' noté comme envoyé à la main.');
     }
 
     public function destroy(Campaign $campaign)

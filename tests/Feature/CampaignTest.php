@@ -125,5 +125,18 @@ class CampaignTest extends TestCase
         $this->assertSame(1, $r['targets']);
         $this->assertSame(3, $r['excluded']);
         $this->assertSame(2, $c->recipients()->where('note', 'like', '%modèle Meta%')->count());
+
+        // ceux-là, l'utilisateur les envoie lui-même depuis son WhatsApp
+        $lina = $c->recipients()->firstWhere('wa_id', '213661112233');
+        $stop = $c->recipients()->firstWhere('wa_id', '213553334455');
+        $this->get("/envois/{$c->id}?statut=main")->assertOk()->assertSee('À envoyer moi-même')->assertSee('Institut Lina')->assertDontSee('Salon Stop')
+            ->assertSee('https://wa.me/213661112233?text='.rawurlencode($c->text), false);
+        $this->post("/envois/{$c->id}/destinataires/{$stop->id}/main")->assertNotFound(); // a écrit « stop »
+        $this->post("/envois/{$c->id}/destinataires/{$lina->id}/main")->assertRedirect();
+        $this->assertSame(['envoye', 'manuel'], [$lina->fresh()->status, $lina->fresh()->mode]);
+        $this->assertStringContainsString('envoyée à la main', Prospect::firstWhere('shop', 'Institut Lina')->notes);
+
+        app(CampaignSender::class)->prepare($c); // refaire la liste ne le remet pas
+        $this->assertSame('envoye', $c->recipients()->firstWhere('wa_id', '213661112233')->status);
     }
 }
