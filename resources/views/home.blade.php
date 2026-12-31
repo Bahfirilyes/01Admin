@@ -79,6 +79,29 @@
                 </ul>
             </div>
         @endif
+        @if (isset($bot['lessons']))
+            <div class="w-full border-t border-line pt-4">
+                <h3 class="font-extrabold text-navy">Ce que le robot a appris <span class="text-sm font-normal text-muted">(il relit ses conversations chaque nuit ; vos propres réponses lui servent de modèle)</span></h3>
+                @if (! empty($bot['lessons']['last_run']['at']))
+                    <p class="text-xs text-muted">Dernière relecture : {{ \Illuminate\Support\Carbon::parse($bot['lessons']['last_run']['at'])->format('d/m/Y H:i') }} · {{ $bot['lessons']['last_run']['read'] ?? 0 }} conversation(s)</p>
+                @endif
+                @if (empty($bot['lessons']['items']))
+                    <p class="mt-2 text-sm text-muted">Rien encore : les premières leçons arrivent après la relecture de la nuit.</p>
+                @else
+                    <ul class="mt-2 divide-y divide-line text-sm">
+                        @foreach ($bot['lessons']['items'] as $lesson)
+                            <li class="flex items-center justify-between gap-3 py-2">
+                                <span>{{ $lesson['text'] }} <span class="text-xs text-muted">· {{ \Illuminate\Support\Carbon::parse($lesson['at'])->format('d/m') }}</span></span>
+                                <form method="post" action="{{ route('products.whatsapp-lesson-forget', [$bot['client']->key, $lesson['id']]) }}"
+                                      onsubmit="return confirm('Retirer cette leçon ? Le robot ne la suivra plus.')">
+                                    @csrf <button class="btn btn-sm btn-line">Retirer</button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        @endif
     </section>
 @endforeach
 

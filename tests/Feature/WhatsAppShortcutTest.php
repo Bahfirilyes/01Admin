@@ -141,5 +141,25 @@ class WhatsAppShortcutTest extends TestCase
             ->assertRedirect('/')->assertSessionHas('status', 'Paiement annulé : « Coiffure Amine » revient à sa formule précédente.');
         Http::assertSent(fn ($r) => $r->method() === 'POST' && str_ends_with($r->url(), '/whatsapp/payments/7/cancel'));
     }
-}
 
+    public function test_lecons_du_robot_et_retrait(): void
+    {
+        config(['products' => ['fidelite' => ['url' => 'http://fidelite.test', 'token' => 't'] + config('products.fidelite')]]);
+        Http::fake([
+            'fidelite.test/api/admin/whatsapp/lessons/4' => Http::response(['message' => 'Leçon retirée : le robot ne l\'applique plus.']),
+            'fidelite.test/api/admin/whatsapp' => Http::response(['configured' => true, 'paused' => false, 'conversations_today' => 1, 'flash_offer' => null, 'payments' => [],
+                'lessons' => ['last_run' => ['at' => '2026-12-31T23:40:00+01:00', 'read' => 12], 'items' => [
+                    ['id' => 4, 'text' => 'Demande le type de commerce avant de donner le prix.', 'at' => '2026-12-31T23:40:00+01:00'],
+                ]]]),
+            'fidelite.test/api/admin/meta' => Http::response(['product' => ['account' => 'commerce', 'accounts' => 'commerces']]),
+            'fidelite.test/api/admin/accounts*' => Http::response(['counts' => ['all' => 0, 'expiring' => 0, 'expired' => 0, 'suspended' => 0], 'data' => []]),
+        ]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/')->assertOk()
+            ->assertSee('Ce que le robot a appris')->assertSee('Demande le type de commerce avant de donner le prix.')->assertSee('12 conversation(s)');
+
+        $this->actingAs($user)->from('/')->post('/p/fidelite/whatsapp/lecons/4/oublier')->assertRedirect('/');
+        Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/whatsapp/lessons/4'));
+    }
+}

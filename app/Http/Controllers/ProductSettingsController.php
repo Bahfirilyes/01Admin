@@ -84,6 +84,15 @@ class ProductSettingsController extends Controller
     }
 
     /** Reçu de paiement envoyé au robot mais virement pas reçu : annule l'activation automatique. */
+    public function forgetLesson(string $product, int $lesson)
+    {
+        $p = ProductClient::for($product);
+        abort_unless(config("products.$product.whatsapp"), 404);
+        $res = $p->delete("whatsapp/lessons/$lesson");
+
+        return back()->with('status', $res['message']);
+    }
+
     public function cancelPayment(string $product, int $payment)
     {
         $p = ProductClient::for($product);
